@@ -65,24 +65,30 @@ export function useGlassSurfaces(root: Readonly<Ref<HTMLElement | null>>, scene:
     entrances.clear()
   }
 
-  // 创建时间：2026-10-28；调用记录：GPT-20261028-002
-  // 用途与逻辑：对新栏目内容分批淡入上移，不重建组件，因此筛选、预测和阵容状态仍由原逻辑管理。
+  // 创建时间：2026-10-28；修改时间：2026-11-04；调用记录：GPT-20261104-001
+  // 用途与逻辑：使用当前主题的时长和位移分批淡入栏目，日间入场更轻，不重建组件或改变业务状态。
   function revealScene() {
     clearHighlight()
     cancelEntrances()
-    if (motion?.matches) return
-    const sections = root.value?.querySelectorAll<HTMLElement>(
+    if (motion?.matches || !root.value) return
+    // 主题只通过共享样式参数影响动画，不在动效组合中维护第二份主题状态。
+    const material = getComputedStyle(root.value)
+    const duration = parseFloat(material.getPropertyValue('--lg-enter-duration')) || 520
+    const offset = parseFloat(material.getPropertyValue('--lg-enter-offset')) || 12
+    const sections = root.value.querySelectorAll<HTMLElement>(
       '.main-content > :is(.hero-grid, .summary-grid, .content-columns, .review-panel, .view-toolbar, .stats-panel, .prediction-explainer, .squad-workspace, .match-details)',
     )
-    sections?.forEach((element, index) => {
+    // 修改时间：2026-11-04；调用记录：GPT-20261104-001
+    // 用途与逻辑：为每个栏目区块创建受主题参数控制的短暂入场，完成后释放动画句柄。
+    sections.forEach((element, index) => {
       if (!element.animate) return
       const animation = element.animate(
         [
-          { opacity: 0.15, translate: '0 12px' },
+          { opacity: 0.15, translate: `0 ${offset}px` },
           { opacity: 1, translate: '0 0' },
         ],
         {
-          duration: 520,
+          duration,
           delay: Math.min(index * 55, 165),
           easing: 'cubic-bezier(.22, 1, .36, 1)',
           fill: 'backwards',

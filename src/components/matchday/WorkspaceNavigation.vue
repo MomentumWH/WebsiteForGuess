@@ -65,23 +65,16 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
 
 <style scoped>
 .liquid-glass-nav {
-  --glass-fill: #e4efd391;
-  --glass-edge: #ffffffc9;
-  --glass-rim: #55764226;
-  --glass-glow: #ffffffb8;
-  --glass-shadow: #2b503315;
+  --glass-fill: var(--lg-nav-fill);
+  --glass-edge: var(--lg-edge);
+  --glass-rim: var(--lg-rim);
+  --glass-glow: var(--lg-nav-glow);
+  --glass-shadow: var(--lg-shadow);
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 7px;
-}
-:global(html[data-matchday-theme='dark'] .liquid-glass-nav) {
-  --glass-fill: #d3edcf18;
-  --glass-edge: #e2f3d94f;
-  --glass-rim: #c8e6bc16;
-  --glass-glow: #e6ffdf40;
-  --glass-shadow: #00000030;
 }
 .liquid-glass-nav::before {
   content: '';
@@ -103,7 +96,7 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
 .nav-glass-active {
   z-index: -1;
   transition:
-    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--lg-slide-duration) cubic-bezier(0.22, 1, 0.36, 1),
     width 280ms ease,
     height 280ms ease;
 }
@@ -131,7 +124,7 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(135deg, #ffffff45, transparent 32%, transparent 68%, #d6eabd25);
-  opacity: 0.55;
+  opacity: var(--lg-nav-sheen);
 }
 .nav-glass-hover {
   z-index: 0;

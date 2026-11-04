@@ -82,8 +82,8 @@ export function useLiquidGlassNav(root: Readonly<Ref<HTMLElement | null>>, selec
     measure()
   }
 
-  // 创建时间：2026-10-28；调用记录：GPT-20261028-001
-  // 用途与逻辑：切换选项后对玻璃内层播放短暂拉伸，外层位移由样式过渡连续衔接。
+  // 创建时间：2026-10-28；修改时间：2026-11-04；调用记录：GPT-20261104-001
+  // 用途与逻辑：按主题材质参数播放玻璃拉伸，日间轻快、夜间舒缓，外层位移与相同主题时长同步。
   function animateSelection() {
     const before = activeRect.value
     measure()
@@ -93,15 +93,29 @@ export function useLiquidGlassNav(root: Readonly<Ref<HTMLElement | null>>, selec
     if (!before || !after || motionQuery?.matches) return
     const lens = root.value?.querySelector<HTMLElement>('.nav-glass-active .nav-glass-lens')
     if (!lens?.animate) return
+    // 从当前控件读取参数，切换主题后下次交互立即使用新强度，不另存主题状态。
+    const material = getComputedStyle(lens)
+    const strength = parseFloat(material.getPropertyValue('--lg-motion-strength')) || 1
+    const duration = parseFloat(material.getPropertyValue('--lg-slide-duration')) || 560
     const horizontal = Math.abs(after.x - before.x) > Math.abs(after.y - before.y)
     deformation = lens.animate(
       [
         { transform: 'scale(1)' },
-        { transform: horizontal ? 'scale(1.1, .94)' : 'scale(.97, 1.14)', offset: 0.32 },
-        { transform: horizontal ? 'scale(.985, 1.02)' : 'scale(1.015, .98)', offset: 0.74 },
+        {
+          transform: horizontal
+            ? `scale(${1 + 0.1 * strength}, ${1 - 0.06 * strength})`
+            : `scale(${1 - 0.03 * strength}, ${1 + 0.14 * strength})`,
+          offset: 0.32,
+        },
+        {
+          transform: horizontal
+            ? `scale(${1 - 0.015 * strength}, ${1 + 0.02 * strength})`
+            : `scale(${1 + 0.015 * strength}, ${1 - 0.02 * strength})`,
+          offset: 0.74,
+        },
         { transform: 'scale(1)' },
       ],
-      { duration: 560, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+      { duration, easing: 'cubic-bezier(.22, 1, .36, 1)' },
     )
   }
 
@@ -118,21 +132,30 @@ export function useLiquidGlassNav(root: Readonly<Ref<HTMLElement | null>>, selec
     hoverVisible.value = true
   }
 
-  // 创建时间：2026-10-28；调用记录：GPT-20261028-001
-  // 用途与逻辑：将鼠标位置与轻微透视倾角每帧更新一次，减少动态效果时只保留静态悬停。
+  // 创建时间：2026-10-28；修改时间：2026-11-04；调用记录：GPT-20261104-001
+  // 用途与逻辑：逐帧按当前主题强度计算鼠标高光与倾角，日间减弱折射幅度，减少动态效果时保留静态悬停。
   function movePointer(event: PointerEvent) {
     if (event.pointerType !== 'mouse' || motionQuery?.matches) return
     const button = event.currentTarget as HTMLButtonElement
     const { clientX, clientY } = event
     cancelAnimationFrame(pointerFrame)
     // 原生事件的 currentTarget 不会保留到下一帧，因此先捕获按钮和鼠标坐标。
+    // 修改时间：2026-11-04；调用记录：GPT-20261104-001
+    // 用途与逻辑：校验鼠标目标仍有效，再读取主题强度与按钮坐标，提交当帧高光及倾斜。
     pointerFrame = requestAnimationFrame(() => {
       pointerFrame = 0
       if (!button.isConnected || hoveredButton !== button) return
       const box = button.getBoundingClientRect()
       const x = Math.max(0, Math.min(100, ((clientX - box.left) / box.width) * 100))
       const y = Math.max(0, Math.min(100, ((clientY - box.top) / box.height) * 100))
-      highlight.value = { x, y, tiltX: (50 - y) * 0.035, tiltY: (x - 50) * 0.025 }
+      const strength =
+        parseFloat(getComputedStyle(button).getPropertyValue('--lg-motion-strength')) || 1
+      highlight.value = {
+        x,
+        y,
+        tiltX: (50 - y) * 0.035 * strength,
+        tiltY: (x - 50) * 0.025 * strength,
+      }
     })
   }
 

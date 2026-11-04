@@ -47,3 +47,15 @@ pnpm exec prettier --check AGENTS.md docs/gpt-rules.md docs/gpt-call-log.md READ
 - 关键执行：读取 frontend-design、Vue 技能与基础参考；只使用本地开发页与已有 JSON 缓存进行验证，未新增数据来源、依赖或请求。第一次补丁因同一文件同时删除/新增而被校验拒绝，拆分后成功，未发生部分业务写入；初始路径检索的 PowerShell 花括号/通配符不适用，改用明确路径。整站初轮浏览器检查误把欢迎弹层尚未挂载当作关闭，导致高光等待失败，诊断后改为先等待打开再等待关闭；既有导航检查因全站新增玻璃层导致触屏断言定位不唯一，收紧为导航内部选择器后通过，两项均为验证脚本修正。第一次 `pnpm check` 仅调用记录格式未通过，整理格式后重验。截图检查覆盖深浅色总览、手机、阵容及详情。
 - 验证：`pnpm typecheck`、`pnpm lint`、最终 `pnpm check`（类型、ESLint、全项目格式）与最终 `pnpm build` 均通过。`node .cache/glass-workspace-ui-check.cjs` 已通过：公共材质、鼠标高光跟随/清除、五栏目、筛选底板定位、预测保存、同步遮罩、阵型换行、球员点选与鼠标拖入、390/320 像素布局、完赛事件/技术统计、减少动态效果、登录与卸载重挂。`node .cache/glass-navigation-ui-check.cjs` 回归通过原导航的中间滑动帧、弹性、高光、快速连点、路由复用、深浅色、键盘、触屏、偏好变化及记录保留。两份脚本仅存忽略目录 `.cache/`，隔离浏览器存储，使用既有缓存替代测试 API 响应；截图位于可视化目录 `workspace-glass-*.png`。当前 `git -c core.autocrlf=false diff --check` 通过。
 - 剩余问题：本次未修改比赛/预测算法，不另加业务单元测试。未逐一验证其他浏览器及所有需登录的管理业务流程；已为不支持背景模糊与强制高对比提供样式回退。无已发现的本次任务阻碍。
+
+## GPT-20261104-001 · 日夜玻璃材质与动效区分
+
+- 状态：已完成
+- 开始时间：2026-11-04 10:15:04 +08:00
+- 结束时间：2026-11-04 10:31:21 +08:00
+- 用户目标：修复日间玻璃界面对比并区分日夜高光和交互动效。
+- 实际范围：`index.html`；`src/assets/styles/liquid-glass.scss`；`src/components/matchday/WorkspaceNavigation.vue`、`BackgroundSparkles.vue`（仅样式）；`src/composables/useLiquidGlassNav.ts`（`animateSelection`、`movePointer` 及逐帧回调）、`useGlassSurfaces.ts`（`revealScene` 及区块入场回调）；本记录。开始时工作区干净。
+- 变更与原因：实际 Edge 页面存在 Dark Reader 注入，日间被扩展二次改色；加入站点主题锁定声明，刷新后注入样式数为零，并声明日间 `only light` 色彩方案。浅色玻璃改为清透浅绿白底、深绿文字、柔和有色折光，夜间保留低亮深绿材质；补齐日间语义色、页面根部和 body 背景，导航共用主题材质变量。修正粒子 `:global` 选择器误将夜间透明度应用到 html 的问题，根透明度由 0.88 恢复为 1。日间导航 460ms、栏目 420ms/8px、卡片悬停上移 2px；夜间导航 560ms、栏目 520ms/12px、悬停上移 3px。折射强度、粒子亮度和弹层遮罩各自按主题取值；业务状态、比赛数据与预测逻辑未修改。
+- 关键执行：读取本地规则、Vue 与设计技能、既有玻璃实现及历史验证记录；仅检查本地应用界面，未新增数据来源或网页抓取。早期独立诊断脚本位于忽略目录 `.cache/theme-diagnosis.cjs`，随后使用 CUA 检查实际 Edge 页面。首次刷新后的检查早于组件挂载，等待按钮出现后成功；安全 DOM 包装不提供 `getAnimations`，原始 CDP 不支持 `Animation.enable`，改用受支持的 CDP 只读表达式读取真实动画帧。首次 `pnpm check` 的类型与 ESLint 通过，仅记录格式未通过；格式整理后完整复验。初次差异检查提示新日志 CRLF 行末空白，格式整理后复验。测试结束恢复原来的夜间模式、总览和全部赛事，移除临时视口与动态效果模拟；未修改浏览器全局设置。
+- 验证：`pnpm build` 通过；最终 `pnpm check`（类型、ESLint、全项目格式）及 `git -c core.autocrlf=false diff --check` 通过。本地 Edge 实测两种主题、真实拉伸与入场帧及时长、赛事筛选滑动、日间悬停高光、日夜指南弹层遮罩、导航最终对齐、阵容页面复用、390/320px 两种主题无横向溢出、减少动态效果时关闭入场与滑动；页面错误日志为空。对比图与 14 项检查摘要位于可视化目录 `glass-theme-comparison.jpg`、`glass-theme-qa.json`。未改业务算法，不新增业务单元测试。
+- 剩余问题：未逐一验证其他浏览器、其他改色扩展及所有后台流程；本次已在原问题对应的 Edge 与 Dark Reader 环境确认修复，无已发现的任务阻碍。

@@ -68,13 +68,13 @@ onScopeDispose(() => document.removeEventListener('visibilitychange', onVisibili
   overflow: hidden;
   pointer-events: none;
   contain: strict;
-  opacity: 0.62;
+  opacity: 0.42;
 }
-:global(html[data-matchday-theme='dark']) .background-sparkles {
+:global(html[data-matchday-theme='dark'] .background-sparkles) {
   --sparkle-gold: #f0d394;
   --sparkle-mint: #a2e4c5;
   --sparkle-pearl: #e1e9d0;
-  opacity: 0.88;
+  opacity: 0.7;
 }
 .sparkle-drift {
   position: absolute;
