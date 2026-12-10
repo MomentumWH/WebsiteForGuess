@@ -20,6 +20,17 @@ export type MatchEvent = EventBase &
     | { type: 'assist'; player: EventPlayer | null }
     | { type: 'substitution'; playerIn: EventPlayer | null; playerOut: EventPlayer | null }
   )
+export interface MatchShot {
+  teamId: string
+  minute: number
+  onTarget: boolean
+}
+
+export interface MatchPeriodMetrics {
+  possession: [number, number]
+  dangerousAttacks: [number, number]
+}
+
 export interface MatchEvents {
   matchId: string
   season: number
@@ -29,6 +40,8 @@ export interface MatchEvents {
   source: FootballSource
   completeness: 'complete' | 'partial'
   events: MatchEvent[]
+  shots?: MatchShot[]
+  fiveMinuteMetrics?: MatchPeriodMetrics[]
 }
 const date = (v: unknown) => typeof v === 'string' && Number.isFinite(Date.parse(v))
 const player = (v: unknown): boolean => {
@@ -75,6 +88,22 @@ export function isMatchEvents(value: unknown, match?: Match): value is MatchEven
       match.away.id !== e.awayTeamId)
   )
     return false
+  if (
+    e.shots !== undefined &&
+    (!Array.isArray(e.shots) ||
+      e.shots.length > 1000 ||
+      !e.shots.every(
+        (s) =>
+          s &&
+          [e.homeTeamId, e.awayTeamId].includes(s.teamId) &&
+          Number.isInteger(s.minute) &&
+          s.minute >= 0 &&
+          s.minute <= 90 &&
+          typeof s.onTarget === 'boolean',
+      ))
+  )
+    return false
+  if (e.fiveMinuteMetrics !== undefined && !isFiveMinuteMetrics(e.fiveMinuteMetrics)) return false
   return e.events.every((r) => {
     if (
       !r ||
@@ -98,6 +127,24 @@ export function isMatchEvents(value: unknown, match?: Match): value is MatchEven
           (r.type !== 'goal' ||
             (player(r.assist) && (!r.player || !r.assist || r.player.id !== r.assist.id)))
   })
+}
+
+function isFiveMinuteMetrics(metrics: MatchPeriodMetrics[]): boolean {
+  return (
+    Array.isArray(metrics) &&
+    metrics.length === 18 &&
+    metrics.every(
+      (m) =>
+        m &&
+        Array.isArray(m.possession) &&
+        m.possession.length === 2 &&
+        m.possession.every((n) => Number.isFinite(n) && n >= 0 && n <= 100) &&
+        Math.abs(m.possession[0] + m.possession[1] - 100) <= 1 &&
+        Array.isArray(m.dangerousAttacks) &&
+        m.dangerousAttacks.length === 2 &&
+        m.dangerousAttacks.every((n) => Number.isInteger(n) && n >= 0),
+    )
+  )
 }
 export function eventTime(event: Pick<MatchEvent, 'minute' | 'addedMinute'>): string {
   return event.minute === null

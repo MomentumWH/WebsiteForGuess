@@ -65,8 +65,8 @@ export function useGlassSurfaces(root: Readonly<Ref<HTMLElement | null>>, scene:
     entrances.clear()
   }
 
-  // 创建时间：2026-10-28；修改时间：2026-11-04；调用记录：GPT-20261104-001
-  // 用途与逻辑：使用当前主题的时长和位移分批淡入栏目，日间入场更轻，不重建组件或改变业务状态。
+  // 创建时间：2026-10-28；修改时间：2026-12-10；调用记录：GPT-20261210-001
+  // 用途与逻辑：按当前主题参数淡入栏目，已标记为跟随总览滚动的内容由 CSS 单独控制。
   function revealScene() {
     clearHighlight()
     cancelEntrances()
@@ -76,7 +76,7 @@ export function useGlassSurfaces(root: Readonly<Ref<HTMLElement | null>>, scene:
     const duration = parseFloat(material.getPropertyValue('--lg-enter-duration')) || 520
     const offset = parseFloat(material.getPropertyValue('--lg-enter-offset')) || 12
     const sections = root.value.querySelectorAll<HTMLElement>(
-      '.main-content > :is(.hero-grid, .summary-grid, .content-columns, .review-panel, .view-toolbar, .stats-panel, .prediction-explainer, .squad-workspace, .match-details)',
+      '.main-content > :is(.hero-grid, .summary-grid, .content-columns, .review-panel, .view-toolbar, .stats-panel, .prediction-explainer, .squad-workspace, .match-details):not([data-overview-reveal])',
     )
     // 修改时间：2026-11-04；调用记录：GPT-20261104-001
     // 用途与逻辑：为每个栏目区块创建受主题参数控制的短暂入场，完成后释放动画句柄。

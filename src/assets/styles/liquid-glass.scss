@@ -2,27 +2,27 @@
 :root,
 [data-glass-theme='light'],
 html[data-matchday-theme='light'] {
-  --lg-canvas: #f0f4f1;
-  --lg-surface: #ffffffc7;
-  --lg-inset: #eaf1ecb8;
-  --lg-shell: #f8fcf9cf;
-  --lg-dialog: #f8fcfaf5;
+  --lg-canvas: #fff9f8;
+  --lg-surface: #ffffffe0;
+  --lg-inset: #f7e9ecbf;
+  --lg-shell: #fffdfbe8;
+  --lg-dialog: #fffaf9f5;
   --lg-edge: #ffffffeb;
-  --lg-rim: #34594a30;
+  --lg-rim: #762c3e28;
   --lg-shine: #ffffff8c;
-  --lg-glow: #b7d8c23d;
-  --lg-shadow: #1c49321a;
-  --lg-selected: #c4dfc9b3;
-  --lg-ink: #203e32;
-  --lg-secondary: #425e50;
-  --lg-muted: #596f61;
-  --lg-mesh-green: #bddbc145;
-  --lg-mesh-blue: #c3dfe14d;
-  --lg-mesh-gold: #ecdfc533;
-  --lg-nav-fill: #d5e8d9b8;
-  --lg-nav-glow: #b1d2bf52;
+  --lg-glow: #ee819847;
+  --lg-shadow: #6414281a;
+  --lg-selected: #f5cbd5d9;
+  --lg-ink: #281920;
+  --lg-secondary: #5a3b46;
+  --lg-muted: #6d505a;
+  --lg-mesh-red: #e7768f40;
+  --lg-mesh-rose: #f4b1bd3d;
+  --lg-mesh-ivory: #fff1dc75;
+  --lg-nav-fill: #f4c5d0e0;
+  --lg-nav-glow: #ef81984d;
   --lg-nav-sheen: 0.35;
-  --lg-backdrop: #304b3e30;
+  --lg-backdrop: #43152340;
   --lg-backdrop-blur: 7px;
   --lg-blur-saturation: 1.12;
   --lg-slide-duration: 460ms;
@@ -32,10 +32,15 @@ html[data-matchday-theme='light'] {
   --lg-hover-lift: -2px;
   --lg-dialog-offset: 10px;
   --lg-dialog-duration: 320ms;
-  --md-accent: #315e42;
+  --md-accent: #b30d2b;
+  --md-brand-red: #c8102e;
+  --md-brand-deep: #940e29;
+  --md-brand-on: #fff9f8;
+  --md-chart-secondary: #b66a7b;
+  --md-chart-bar: #a83e56;
   --md-warning: #86602a;
   --md-warning-soft: #f7eddb;
-  --md-danger: #ad4939;
+  --md-danger: #982c2a;
   --md-purple: #736080;
   --md-purple-soft: #efeaf4;
   --md-blue: #416b82;
@@ -47,27 +52,27 @@ html[data-matchday-theme='light'] {
 
 [data-glass-theme='dark'],
 html[data-matchday-theme='dark'] {
-  --lg-canvas: #0c1917;
-  --lg-surface: #1b302ac2;
-  --lg-inset: #243d3269;
-  --lg-shell: #182c26b8;
-  --lg-dialog: #1b302af2;
-  --lg-edge: #d5f2d32b;
-  --lg-rim: #d7efd816;
-  --lg-shine: #e1ffdf21;
-  --lg-glow: #d9f9c51c;
+  --lg-canvas: #1b1216;
+  --lg-surface: #332128e0;
+  --lg-inset: #482b3699;
+  --lg-shell: #291c24ed;
+  --lg-dialog: #39242df5;
+  --lg-edge: #ffe4ec33;
+  --lg-rim: #f8c5d125;
+  --lg-shine: #ffe4eb15;
+  --lg-glow: #ff698630;
   --lg-shadow: #00000029;
-  --lg-selected: #a7cd7830;
-  --lg-ink: #e5efdd;
-  --lg-secondary: #c2d3be;
-  --lg-muted: #a0b5a2;
-  --lg-mesh-green: #41684152;
-  --lg-mesh-blue: #20565b45;
-  --lg-mesh-gold: #7b663726;
-  --lg-nav-fill: #bad8b923;
-  --lg-nav-glow: #d6f5d233;
+  --lg-selected: #e53d665c;
+  --lg-ink: #fff5f4;
+  --lg-secondary: #e4cdd5;
+  --lg-muted: #c5aab5;
+  --lg-mesh-red: #a41e454d;
+  --lg-mesh-rose: #59243852;
+  --lg-mesh-ivory: #64344329;
+  --lg-nav-fill: #b02d505e;
+  --lg-nav-glow: #f7759638;
   --lg-nav-sheen: 0.22;
-  --lg-backdrop: #030d13a6;
+  --lg-backdrop: #10070dc0;
   --lg-backdrop-blur: 10px;
   --lg-blur-saturation: 1.2;
   --lg-slide-duration: 560ms;
@@ -77,7 +82,9 @@ html[data-matchday-theme='dark'] {
   --lg-hover-lift: -3px;
   --lg-dialog-offset: 16px;
   --lg-dialog-duration: 380ms;
-  --md-accent: #b2d58d;
+  --md-accent: #ff9eb1;
+  --md-chart-secondary: #d592a2;
+  --md-chart-bar: #e27491;
   --md-warning: #e3bb7c;
   --md-warning-soft: #3b3023;
   --md-danger: #f1a797;
@@ -126,9 +133,9 @@ html[data-matchday-theme='dark'] {
     z-index: -2;
     pointer-events: none;
     background:
-      radial-gradient(ellipse at 17% 5%, var(--lg-mesh-green), transparent 48%),
-      radial-gradient(ellipse at 95% 42%, var(--lg-mesh-blue), transparent 44%),
-      radial-gradient(ellipse at 45% 94%, var(--lg-mesh-gold), transparent 55%);
+      radial-gradient(ellipse at 17% 5%, var(--lg-mesh-red), transparent 48%),
+      radial-gradient(ellipse at 95% 42%, var(--lg-mesh-rose), transparent 44%),
+      radial-gradient(ellipse at 45% 94%, var(--lg-mesh-ivory), transparent 55%);
   }
 
   .sidebar,
@@ -162,11 +169,12 @@ html[data-matchday-theme='dark'] {
   }
 
   .brand-mark {
-    border: 1px solid #c4e5b642;
-    background: linear-gradient(140deg, #60885d, #224a37);
+    border: 1px solid #fff3f05c;
+    color: var(--md-brand-on);
+    background: linear-gradient(140deg, var(--md-brand-red), var(--md-brand-deep));
     box-shadow:
       inset 0 1px 0 #ffffff48,
-      0 5px 14px #23412c24;
+      0 5px 14px #72162f38;
   }
 
   .page-heading h1 {
@@ -295,14 +303,14 @@ html[data-matchday-theme='dark'] {
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    border: 1px solid #b8e0a65c;
+    border: 1px solid #ffdae36b;
     border-radius: 12px;
-    color: #f2fae9;
-    background: linear-gradient(125deg, #577f55e6, #28553eea 65%, #356644e6);
+    color: var(--md-brand-on);
+    background: linear-gradient(125deg, var(--md-brand-red), var(--md-brand-deep) 95%);
     box-shadow:
-      inset 0 1px 0 #ebffdb52,
-      inset 0 -1px 0 #132a2626,
-      0 5px 15px #163d2c20;
+      inset 0 1px 0 #fff0f34d,
+      inset 0 -1px 0 #4d07192e,
+      0 5px 15px var(--lg-shadow);
     transition:
       translate 250ms var(--lg-ease),
       box-shadow 250ms ease;
@@ -314,7 +322,7 @@ html[data-matchday-theme='dark'] {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(105deg, transparent 28%, #f1ffdd42 50%, transparent 72%);
+    background: linear-gradient(105deg, transparent 28%, #fff0f32e 50%, transparent 72%);
     transform: translateX(-120%);
     transition: transform 650ms var(--lg-ease);
   }
@@ -336,40 +344,50 @@ html[data-matchday-theme='dark'] {
   }
 
   .hero-carousel {
-    border: 1px solid #e8f7d349;
+    border: 1px solid #ffe6ed65;
     border-radius: 22px;
     box-shadow:
-      inset 0 1px 0 #f1ffe333,
-      0 10px 32px #143b2a26;
+      inset 0 1px 0 #fff8f54d,
+      0 10px 32px #68172f38;
+    background: linear-gradient(120deg, var(--carousel-camera), #230c17);
   }
 
-  .carousel-backdrop {
-    background:
-      radial-gradient(ellipse at 15% 0%, #a4d78d26, transparent 65%),
-      linear-gradient(105deg, #0c2e24ef, #10392bd6 52%, #123c2873),
-      url('/images/stadium.webp') 70% 53% / cover;
+  // 首屏两侧的细白边呼应主场球衣的白袖，装饰层不参与交互。
+  .hero-carousel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-inline: 2px solid #fff7f2a0;
+    border-radius: inherit;
+    pointer-events: none;
   }
 
   .carousel-navigation {
-    border-top: 1px solid #e0f6d226;
-    background: #bddbaa0a;
+    border-top: 1px solid #ffe9ed38;
+    background: #fff6f10c;
     backdrop-filter: blur(12px);
   }
 
   .carousel-control,
   .slide-link {
-    border: 1px solid #e5f7d53b;
+    border: 1px solid #ffedf456;
     border-radius: 10px;
-    background: linear-gradient(135deg, #f4ffe01c, #dcf6c608);
+    background: linear-gradient(135deg, #fff3f528, #ffd9e311);
     box-shadow: inset 0 1px 0 #ffffff1f;
   }
 
   .slide-link {
-    color: #e8f5dc;
+    color: #541025;
+    background: #fff8f5;
+  }
+
+  .slide-link:hover {
+    background: #ffe2e8;
   }
 
   .slide-art {
-    filter: drop-shadow(0 0 14px #d6f8b526);
+    filter: drop-shadow(0 0 14px #ffb5c43b);
   }
 
   :is(
@@ -411,6 +429,7 @@ html[data-matchday-theme='dark'] {
     --lg-shine: #eeffdf26;
     --lg-ink: #eff7df;
     --lg-secondary: #c6d9bb;
+    --lg-tab-active-ink: #eff7df;
   }
 
   :is(.slot-main, .pitch-player) {
@@ -458,12 +477,13 @@ html[data-matchday-theme='dark'] {
   }
 
   .toast {
-    border: 1px solid #e5f7cb3d;
+    border: 1px solid #ffe1eb54;
     border-radius: 16px;
-    background: #234c3ade;
+    background: #6c1630f2;
+    color: var(--md-brand-on);
     box-shadow:
-      inset 0 1px 0 #e5ffdc30,
-      0 12px 40px #0b292d38;
+      inset 0 1px 0 #fff0f338,
+      0 12px 40px #3d0a1a45;
     backdrop-filter: blur(20px);
     animation: glass-notice-in 350ms var(--lg-ease) both;
   }
@@ -471,6 +491,28 @@ html[data-matchday-theme='dark'] {
   // 栏目整体入场由公共交互协调，列表自身的 FLIP 动画保持原有逻辑。
   :is(.hero-grid, .summary-grid, .content-columns, .review-panel) {
     animation: none;
+  }
+}
+
+// 首页内容进入视口时才随滚动抬升，原生时间轴不可用时保留可读的静态内容。
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .matchday-app.glass-workspace .main-content > [data-overview-reveal]:not(:focus-within) {
+      animation: overview-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 32%;
+    }
+  }
+}
+
+@keyframes overview-reveal {
+  from {
+    opacity: 0.62;
+    translate: 0 var(--lg-enter-offset);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }
 
@@ -516,7 +558,7 @@ html[data-matchday-theme='dark'] {
   }
 
   button[aria-pressed='true'] {
-    color: var(--lg-ink);
+    color: var(--lg-tab-active-ink, var(--md-accent));
     font-weight: 650;
   }
 
@@ -580,7 +622,7 @@ html[data-matchday-theme] :is(.prediction-dialog, .info-dialog, .sync-overlay) {
   box-shadow:
     inset 0 1px 0 var(--lg-shine),
     inset 0 -1px 0 var(--lg-rim),
-    0 25px 90px #071e2945;
+    0 25px 90px #3c0b224d;
   backdrop-filter: blur(28px) saturate(1.35);
   -webkit-backdrop-filter: blur(28px) saturate(1.35);
 }
@@ -597,8 +639,8 @@ html[data-matchday-theme] :is(.prediction-dialog, .info-dialog, .sync-overlay)::
 
 html[data-matchday-theme] .arsenal-welcome {
   background:
-    radial-gradient(ellipse at 50% 40%, #80aa5542, transparent 52%),
-    linear-gradient(135deg, #10251ce8, #091b17ed);
+    radial-gradient(ellipse at 50% 40%, #cf41604f, transparent 52%),
+    linear-gradient(135deg, #55162be8, #1f0c17f2);
   backdrop-filter: blur(24px) saturate(1.3);
 }
 
@@ -797,8 +839,8 @@ html[data-matchday-theme] .lineup-ghost {
   .layout,
   .layout-content {
     background:
-      radial-gradient(ellipse at 10% 0%, var(--lg-mesh-green), transparent 55%),
-      radial-gradient(ellipse at 95% 90%, var(--lg-mesh-blue), transparent 55%), var(--lg-canvas);
+      radial-gradient(ellipse at 10% 0%, var(--lg-mesh-red), transparent 55%),
+      radial-gradient(ellipse at 95% 90%, var(--lg-mesh-rose), transparent 55%), var(--lg-canvas);
   }
 
   .layout > .n-layout,

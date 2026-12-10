@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { isMatchEvents, type MatchEvents, type MatchEvent } from '../../src/data/matchEvents.ts'
 import type { Match } from '../../src/data/matches.ts'
-import { normalizePlEvents, normalizeUefaEvents } from './eventAdapters.ts'
+import { normalizeMatchShots, normalizePlEvents, normalizeUefaEvents } from './eventAdapters.ts'
 import type { ServiceOptions } from './service.ts'
 
 export function eventsUrl(match: Match): string {
@@ -17,6 +17,10 @@ export async function fetchMatchEvents(
   fetcher: typeof fetch,
   signal: AbortSignal,
 ): Promise<MatchEvent[]> {
+  return (await fetchEventData(match, fetcher, signal)).events
+}
+
+async function fetchEventData(match: Match, fetcher: typeof fetch, signal: AbortSignal) {
   const url = eventsUrl(match)
   const get = async (address: string): Promise<unknown> => {
     const response = await fetcher(address, {
@@ -67,9 +71,16 @@ export async function fetchMatchEvents(
   const metadataUrl =
     match.league === 'pl' ? url.split('/commentary')[0] + '/lineups' : url.split('/events')[0]!
   const [rows, metadata] = await Promise.all([paginate(), get(metadataUrl)])
-  return match.league === 'pl'
-    ? normalizePlEvents(rows, metadata, match)
-    : normalizeUefaEvents(rows, metadata, match)
+  const events =
+    match.league === 'pl'
+      ? normalizePlEvents(rows, metadata, match)
+      : normalizeUefaEvents(rows, metadata, match)
+  // 射门来源异常时保留独立校验通过的进球和换人信息。
+  try {
+    return { events, shots: normalizeMatchShots(rows, match) }
+  } catch {
+    return { events, shots: undefined }
+  }
 }
 function complete(events: MatchEvent[], match: Match): boolean {
   if (
@@ -117,6 +128,7 @@ export function createMatchEventsService(
       }
     if (
       previous?.source.state === 'success' &&
+      previous.shots !== undefined &&
       previous.source.updatedAt &&
       Date.parse(previous.checkedAt) <= clock()
     ) {
@@ -131,7 +143,7 @@ export function createMatchEventsService(
     }
     let data: MatchEvents
     try {
-      const events = await fetchMatchEvents(
+      const { events, shots } = await fetchEventData(
         match,
         fetcher,
         AbortSignal.timeout(options.timeoutMs ?? 12_000),
@@ -144,6 +156,7 @@ export function createMatchEventsService(
         awayTeamId: match.away.id,
         checkedAt,
         events,
+        ...(shots !== undefined ? { shots } : {}),
         completeness,
         source: {
           ...source,
@@ -178,6 +191,8 @@ export function createMatchEventsService(
         awayTeamId: match.away.id,
         checkedAt,
         events: previous?.events ?? [],
+        ...(previous?.shots !== undefined ? { shots: previous.shots } : {}),
+        ...(previous?.fiveMinuteMetrics ? { fiveMinuteMetrics: previous.fiveMinuteMetrics } : {}),
         completeness: previous?.completeness ?? 'partial',
         source: {
           ...source,

@@ -46,7 +46,16 @@ function onFocusOut(event: FocusEvent) {
     @keydown.left.prevent="previous"
     @keydown.right.prevent="next"
   >
-    <div class="carousel-backdrop" aria-hidden="true"></div>
+    <div class="carousel-backdrop" aria-hidden="true">
+      <div class="carousel-photo"></div>
+      <Transition name="scene-wipe">
+        <div
+          :key="heroSlides[activeIndex]!.id"
+          class="carousel-grade"
+          :class="`grade-${heroSlides[activeIndex]!.id}`"
+        ></div>
+      </Transition>
+    </div>
     <header class="carousel-header">
       <span class="carousel-brand"><i></i> FOR THE GAME. FOR THE GUNNERS.</span>
       <div class="carousel-controls">
@@ -183,26 +192,80 @@ function onFocusOut(event: FocusEvent) {
   min-width: 0;
   overflow: hidden;
   border-radius: 15px;
-  color: #f5f8ef;
-  background: #12392c;
-  --slide-accent: #d8f6a9;
+  color: #fff9f8;
+  background: #61182c;
+  --slide-accent: #ffd0d9;
+  --carousel-camera: #65182e;
+  --scene-wipe-time: 580ms;
+  --scene-copy-time: 460ms;
+}
+:global(html[data-matchday-theme='dark'] .hero-carousel) {
+  --carousel-camera: #38101f;
+  --scene-wipe-time: 700ms;
+  --scene-copy-time: 540ms;
 }
 .carousel-backdrop {
   position: absolute;
   z-index: -1;
   inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.carousel-photo,
+.carousel-grade {
+  position: absolute;
+  inset: 0;
+}
+.carousel-photo {
   background:
-    linear-gradient(90deg, #092f25f5, #092f25d6 45%, #092f2573),
+    linear-gradient(96deg, #541026fa, #62182be8 39%, #290e1e55 83%),
     url('/images/stadium.webp') 70% 53% / cover;
 }
+.carousel-grade {
+  background:
+    radial-gradient(ellipse at 86% 23%, var(--grade-light), transparent 64%),
+    linear-gradient(145deg, transparent 45%, var(--grade-shadow));
+}
+.grade-predict {
+  --grade-light: #dc4c6a66;
+  --grade-shadow: #77143380;
+}
+.grade-squad {
+  --grade-light: #f0b69a55;
+  --grade-shadow: #7a173c85;
+}
+.grade-review {
+  --grade-light: #efa4b95c;
+  --grade-shadow: #4d1a3d90;
+}
+.grade-stats {
+  --grade-light: #c887bb60;
+  --grade-shadow: #36153499;
+}
+.scene-wipe-enter-active {
+  z-index: 1;
+  transition: clip-path var(--scene-wipe-time) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scene-wipe-leave-active {
+  transition: opacity var(--scene-wipe-time) step-end;
+}
+.scene-wipe-enter-from {
+  clip-path: inset(100% 0 0);
+}
+.scene-wipe-enter-to {
+  clip-path: inset(0);
+}
+.scene-wipe-leave-to {
+  opacity: 0;
+}
 .scene-squad {
-  --slide-accent: #e7e3ad;
+  --slide-accent: #ffe0ce;
 }
 .scene-review {
-  --slide-accent: #bde5dd;
+  --slide-accent: #ffe1e9;
 }
 .scene-stats {
-  --slide-accent: #c8d9ff;
+  --slide-accent: #f7d5ee;
 }
 .carousel-header {
   display: flex;
@@ -217,7 +280,7 @@ function onFocusOut(event: FocusEvent) {
   gap: 7px;
   font-size: 10px;
   letter-spacing: 1.3px;
-  color: #c8dbca;
+  color: #f6dce3;
 }
 .carousel-brand i {
   width: 5px;
@@ -237,13 +300,13 @@ function onFocusOut(event: FocusEvent) {
   place-items: center;
   width: 28px;
   height: 30px;
-  border: 1px solid #d8ebc626;
+  border: 1px solid #ffd8e336;
   border-radius: 5px;
-  background: #163e2c66;
-  color: #d7e3ce;
+  background: #61152f80;
+  color: #fff0f3;
 }
 .carousel-control:hover {
-  background: #d8ebc622;
+  background: #ffe1e438;
   color: white;
 }
 .previous-control svg {
@@ -257,7 +320,7 @@ function onFocusOut(event: FocusEvent) {
     12px Bahnschrift,
     sans-serif;
   letter-spacing: 1px;
-  color: #c1d4b9;
+  color: #f0d5df;
   margin: 0 5px;
   white-space: nowrap;
 }
@@ -286,6 +349,25 @@ function onFocusOut(event: FocusEvent) {
   pointer-events: auto;
   visibility: visible;
 }
+.carousel-slide.is-active :is(.slide-eyebrow, .slide-title, .slide-description) {
+  animation: scene-copy-in var(--scene-copy-time) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.carousel-slide.is-active .slide-title {
+  animation-delay: 45ms;
+}
+.carousel-slide.is-active .slide-description {
+  animation-delay: 95ms;
+}
+@keyframes scene-copy-in {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
 .slide-eyebrow {
   display: block;
   color: var(--slide-accent);
@@ -308,7 +390,7 @@ function onFocusOut(event: FocusEvent) {
 .slide-description {
   position: relative;
   z-index: 1;
-  color: #c4d6cb;
+  color: #fae4e9;
   font-size: 14px;
   line-height: 1.9;
 }
@@ -320,7 +402,7 @@ function onFocusOut(event: FocusEvent) {
   border: 1px solid transparent;
   border-radius: 6px;
   background: var(--slide-accent);
-  color: #173e2c;
+  color: #541025;
   padding: 10px 14px;
   margin-top: 17px;
   font-size: 15px;
@@ -333,8 +415,8 @@ function onFocusOut(event: FocusEvent) {
   z-index: 2;
 }
 .slide-link:hover {
-  background: #f0ffdb;
-  box-shadow: 0 3px 20px #092b2450;
+  background: #ffe2e8;
+  box-shadow: 0 3px 20px #300b1c60;
 }
 .slide-link:focus-visible::after {
   border: 2px solid var(--slide-accent);
@@ -346,7 +428,7 @@ function onFocusOut(event: FocusEvent) {
   align-items: center;
   gap: 5px;
   margin-top: 13px;
-  color: #a7bfa9;
+  color: #f1d1dc;
   font-size: 11px;
   letter-spacing: 0.5px;
 }
@@ -378,7 +460,7 @@ function onFocusOut(event: FocusEvent) {
   min-width: 0;
   border: 0;
   background: transparent;
-  color: #b6c9b9;
+  color: #f7dce5;
   padding: 3px 0;
   text-align: left;
 }
@@ -393,7 +475,7 @@ function onFocusOut(event: FocusEvent) {
   display: block;
   height: 2px;
   margin-bottom: 10px;
-  background: #d5e8c533;
+  background: #ffe2eb52;
   overflow: hidden;
 }
 .selector-track i {
@@ -417,7 +499,7 @@ function onFocusOut(event: FocusEvent) {
   animation-play-state: running;
 }
 .slide-selector:hover {
-  color: #f2ffe3;
+  color: #fff9f8;
 }
 @keyframes slide-progress {
   from {
@@ -425,6 +507,40 @@ function onFocusOut(event: FocusEvent) {
   }
   to {
     transform: scaleX(1);
+  }
+}
+/* 滚动只改变装饰画面，轮播和隔壁焦点战的布局始终由原网格控制。 */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+    .hero-carousel {
+      view-timeline: --carousel-scroll block 80px 0px;
+    }
+    .carousel-backdrop {
+      animation: carousel-reframe linear both;
+      animation-timeline: --carousel-scroll;
+      animation-range: exit 0% exit 72%;
+    }
+    .carousel-photo {
+      animation: carousel-camera linear both;
+      animation-timeline: --carousel-scroll;
+      animation-range: exit 0% exit 72%;
+    }
+  }
+}
+@keyframes carousel-reframe {
+  from {
+    clip-path: inset(0 round 0);
+  }
+  to {
+    clip-path: inset(9% 4% 17% 46% round 16px);
+  }
+}
+@keyframes carousel-camera {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: translateX(3%) scale(0.95);
   }
 }
 @media (min-width: 1500px) {
@@ -523,6 +639,13 @@ function onFocusOut(event: FocusEvent) {
   }
   .has-progress {
     animation: none !important;
+  }
+  .carousel-slide.is-active :is(.slide-eyebrow, .slide-title, .slide-description) {
+    animation: none;
+  }
+  .scene-wipe-enter-active,
+  .scene-wipe-leave-active {
+    transition: none;
   }
 }
 </style>

@@ -171,7 +171,7 @@ function sourceLabel(league: 'pl' | 'ucl') {
   transform: translateY(0) scale(1);
 }
 .sync-overlay::backdrop {
-  background: #142b2280;
+  background: var(--lg-backdrop, #43152340);
   backdrop-filter: blur(6px) saturate(0.8);
   opacity: 0;
   transition:
@@ -209,7 +209,7 @@ function sourceLabel(league: 'pl' | 'ucl') {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #7da15d;
+  background: var(--md-accent, #b30d2b);
 }
 .overlay-brand > span {
   color: var(--md-muted, #c3ccbc);
@@ -280,7 +280,7 @@ function sourceLabel(league: 'pl' | 'ucl') {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #9cba7b;
+  background: var(--md-chart-secondary, #b66a7b);
 }
 .dot-one {
   top: 13px;
@@ -342,13 +342,19 @@ function sourceLabel(league: 'pl' | 'ucl') {
   display: block;
   height: 100%;
   width: 40%;
-  background: linear-gradient(90deg, transparent, #9dbe7d, #517d45, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--md-chart-secondary, #b66a7b),
+    var(--md-accent, #b30d2b),
+    transparent
+  );
   animation: sync-sweep 1.8s ease-in-out infinite;
 }
 .progress-track.complete span {
   width: 100%;
   animation: none;
-  background: #91b573;
+  background: var(--md-chart-secondary, #b66a7b);
 }
 .overlay-footnote {
   margin: 12px 0 0;

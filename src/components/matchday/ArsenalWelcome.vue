@@ -132,10 +132,10 @@ onUnmounted(cleanup)
   padding: 0;
   overflow: auto;
   border: 0;
-  color: #e9ecdc;
+  color: #fff0f3;
   background:
-    radial-gradient(ellipse at 50% 39%, #314a3280, transparent 48%),
-    linear-gradient(135deg, #10251cf5, #091b17f5);
+    radial-gradient(ellipse at 50% 39%, #cf41604f, transparent 48%),
+    linear-gradient(135deg, #55162be8, #1f0c17f2);
   backdrop-filter: blur(12px);
   animation: welcome-veil 420ms ease-out both;
 }
@@ -157,13 +157,13 @@ onUnmounted(cleanup)
 .welcome-brand {
   top: 35px;
   left: 42px;
-  color: #d8dfcb;
+  color: #f7dce5;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 2.5px;
 }
 .welcome-brand > span {
-  color: #7c8f73;
+  color: #d4a9b9;
   margin: 0 10px;
 }
 .welcome-skip {
@@ -175,8 +175,8 @@ onUnmounted(cleanup)
   padding: 9px 12px;
   border: 1px solid #c8d6b51f;
   border-radius: 30px;
-  color: #a3b09a;
-  background: #dbe6ca05;
+  color: #f0cedb;
+  background: #fff0f305;
   font-family: inherit;
   font-size: 15px;
   cursor: pointer;
@@ -185,8 +185,8 @@ onUnmounted(cleanup)
     background 180ms;
 }
 .welcome-skip:hover {
-  color: #eff3df;
-  background: #dbe6ca14;
+  color: #fff7f9;
+  background: #ffe0e914;
 }
 .welcome-skip:focus-visible {
   outline: 2px solid #b8ca92;
@@ -206,7 +206,7 @@ onUnmounted(cleanup)
   transform: scale(1.035);
 }
 .welcome-eyebrow {
-  color: #a2af90;
+  color: #edc9d7;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 4px;
@@ -228,7 +228,7 @@ onUnmounted(cleanup)
   position: absolute;
   inset: 28px;
   border-radius: 50%;
-  background: radial-gradient(circle, #b7a16624, #78934a10 48%, transparent 72%);
+  background: radial-gradient(circle, #b7a16624, #d352781f 48%, transparent 72%);
   animation: crest-halo 2200ms ease-out both;
 }
 .crest-ring,
@@ -240,7 +240,7 @@ onUnmounted(cleanup)
 }
 .ring-outer {
   inset: 0;
-  border-color: #a8ba8520;
+  border-color: #f3a2bc38;
   border-top-color: #c9b47488;
   animation: crest-orbit 2600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -308,7 +308,7 @@ onUnmounted(cleanup)
 }
 .welcome-copy h1 {
   margin: 0;
-  color: #f3edd8;
+  color: #fff0f3;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 39px;
   font-weight: 400;
@@ -324,7 +324,7 @@ onUnmounted(cleanup)
 }
 .welcome-motto {
   margin-top: 13px;
-  color: #c0c7af;
+  color: #f2d5df;
   font:
     italic 20px Georgia,
     serif;
@@ -333,21 +333,21 @@ onUnmounted(cleanup)
   margin-top: 14px;
   font-size: 15px;
   letter-spacing: 2px;
-  color: #8e9d84;
+  color: #d4a9b9;
 }
 .welcome-progress {
   width: 150px;
   height: 2px;
   overflow: hidden;
   margin: 29px auto 0;
-  background: #c4d0aa16;
+  background: #f8cfde28;
   border-radius: 2px;
 }
 .welcome-progress > span {
   display: block;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #6d8956, #d5c38c);
+  background: linear-gradient(90deg, #da4d70, #d5c38c);
   transform-origin: left;
   animation: welcome-progress 2600ms linear both;
 }
@@ -355,7 +355,7 @@ onUnmounted(cleanup)
   margin-top: 12px;
   font-size: 13px;
   letter-spacing: 1.5px;
-  color: #778870;
+  color: #dbaebe;
   animation: welcome-copy 650ms 650ms both;
 }
 .welcome-footer {
@@ -366,7 +366,7 @@ onUnmounted(cleanup)
   justify-content: space-between;
   font-size: 12px;
   letter-spacing: 1.5px;
-  color: #6c7f65;
+  color: #dbaebe;
 }
 @keyframes welcome-veil {
   from {

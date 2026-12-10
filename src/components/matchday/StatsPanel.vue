@@ -79,7 +79,10 @@ defineEmits<{ navigate: [] }>()
   width: 133px;
   height: 133px;
   border-radius: 50%;
-  background: conic-gradient(#367958 0 var(--rate), var(--md-soft, #eef1e8) var(--rate) 100%);
+  background: conic-gradient(
+    var(--md-accent, #b30d2b) 0 var(--rate),
+    var(--md-soft, #eef1e8) var(--rate) 100%
+  );
   display: grid;
   place-items: center;
   transform: rotate(-90deg);
@@ -138,10 +141,10 @@ defineEmits<{ navigate: [] }>()
   background: var(--md-soft, #e4e9dd);
 }
 .stats-legend i.green {
-  background: #367958;
+  background: var(--md-accent, #b30d2b);
 }
 .stats-legend i.lime {
-  background: #a7c483;
+  background: var(--md-chart-secondary, #b66a7b);
 }
 .stats-legend b {
   font-weight: 600;
@@ -179,7 +182,7 @@ defineEmits<{ navigate: [] }>()
 }
 .stat-bar i {
   display: block;
-  background: #829e79;
+  background: var(--md-chart-bar, #a83e56);
   height: 100%;
   border-radius: 4px;
 }

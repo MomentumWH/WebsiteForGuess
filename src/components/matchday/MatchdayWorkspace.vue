@@ -475,6 +475,7 @@ function download() {
         <section
           v-if="section === 'overview' || section === 'stats'"
           class="summary-grid"
+          :data-overview-reveal="section === 'overview' ? '' : undefined"
           aria-label="预测统计"
         >
           <article v-for="card in statCards" :key="card.title" class="summary-card panel">
@@ -497,6 +498,7 @@ function download() {
           v-if="section === 'overview' || section === 'predict'"
           class="content-columns"
           :class="{ 'predict-columns': section === 'predict' }"
+          :data-overview-reveal="section === 'overview' ? '' : undefined"
         >
           <MatchList
             v-model:league="league"
@@ -532,6 +534,7 @@ function download() {
         />
         <ReviewTable
           v-if="section === 'overview' || section === 'review'"
+          :data-overview-reveal="section === 'overview' ? '' : undefined"
           :league="league"
           :matches="section === 'overview' ? completed.slice(0, 3) : completed"
           :predictions="predictions"
@@ -691,8 +694,8 @@ function download() {
 .brand-mark {
   width: 33px;
   height: 33px;
-  background: #285b40;
-  color: #d8f6ad;
+  background: var(--md-brand-red, #c8102e);
+  color: var(--md-brand-on, #fff9f8);
   border-radius: 9px;
   display: grid;
   place-items: center;
@@ -847,7 +850,7 @@ function download() {
   height: 55px;
   right: -11px;
   bottom: 27px;
-  color: #dce5cc;
+  color: #d88a9e;
   transform: rotate(-17deg);
 }
 .sidebar-help {
@@ -1058,7 +1061,7 @@ function download() {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #9fb286;
+  background: var(--md-accent);
 }
 .status-separator {
   color: var(--md-muted, #c9d1be);
@@ -1236,8 +1239,8 @@ function download() {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #24533a;
-  color: #eef8e6;
+  background: var(--md-brand-deep, #940e29);
+  color: var(--md-brand-on, #fff9f8);
   border-radius: 9px;
   padding: 14px 20px;
   box-shadow: 0 8px 35px #1a382e30;

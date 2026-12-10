@@ -83,8 +83,8 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 94% 24%, #b3d89715, transparent 60%),
-    radial-gradient(ellipse at 4% 84%, #9ac9c80d, transparent 65%);
+    radial-gradient(ellipse at 94% 24%, #eaa7b915, transparent 60%),
+    radial-gradient(ellipse at 4% 84%, #f8c2ce0d, transparent 65%);
 }
 .nav-glass {
   position: absolute;
@@ -108,7 +108,7 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
   border-radius: inherit;
   border: 1px solid var(--glass-edge);
   background:
-    linear-gradient(112deg, #ffffff25, transparent 42%, #d4e9bb12 70%, #ffffff12), var(--glass-fill);
+    linear-gradient(112deg, #ffffff25, transparent 42%, #f4b0c112 70%, #ffffff12), var(--glass-fill);
   box-shadow:
     inset 0 1px 0 #ffffff38,
     inset 0 -1px 0 var(--glass-rim),
@@ -123,7 +123,7 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, #ffffff45, transparent 32%, transparent 68%, #d6eabd25);
+  background: linear-gradient(135deg, #ffffff45, transparent 32%, transparent 68%, #ffb8ce25);
   opacity: var(--lg-nav-sheen);
 }
 .nav-glass-hover {
@@ -143,7 +143,7 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
       var(--glass-glow),
       transparent 80%
     ),
-    linear-gradient(120deg, #c9e3b422, #d1e6dc12 60%, #ffffff12);
+    linear-gradient(120deg, #e9a3b622, #ffe2e912 60%, #ffffff12);
   box-shadow:
     inset 0 1px 0 #ffffff30,
     inset 0 -1px 0 var(--glass-rim),
@@ -174,7 +174,7 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
   color: var(--md-text, #3a6340);
 }
 .nav-button.active {
-  color: var(--md-text, #446b37);
+  color: var(--md-accent, #b30d2b);
   font-weight: 650;
 }
 .nav-button > svg {
@@ -183,7 +183,7 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
 }
 .nav-button:hover > svg,
 .nav-button.active > svg {
-  filter: drop-shadow(0 0 5px #b5d69435);
+  filter: drop-shadow(0 0 5px #d8698535);
 }
 .nav-active-dot {
   margin-left: auto;
@@ -191,7 +191,7 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
   height: 5px;
   border-radius: 50%;
   background: var(--md-accent, #5c823f);
-  box-shadow: 0 0 8px #b8d58b52;
+  box-shadow: 0 0 8px #e4789552;
 }
 .nav-count {
   margin-left: auto;

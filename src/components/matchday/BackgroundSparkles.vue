@@ -2,8 +2,8 @@
 import { onMounted, onScopeDispose, shallowRef, type CSSProperties } from 'vue'
 
 const visible = shallowRef(true)
-// 注释修改时间：2026-10-22
-// 用途与逻辑：生成背景粒子，通过固定索引分布和偏移参数构建位置、颜色与动画样式。
+// 修改时间：2026-12-10；调用记录：GPT-20261210-002
+// 用途与逻辑：按固定序号生成粒子布局和动效，并在金色、玫红与珍珠色之间分配主题高光。
 const particles = Array.from({ length: 108 }, (_, index) => {
   // 使用确定性的网格序号和扰动值分散粒子，保持每次渲染的布局一致。
   const cell = (index * 31) % 108
@@ -16,7 +16,7 @@ const particles = Array.from({ length: 108 }, (_, index) => {
       left: `${2 + (((cell % 12) + 0.2 + jitter * 0.6) / 12) * 96}%`,
       top: `${3 + ((Math.floor(cell / 12) + 0.2 + jitter * 0.6) / 9) * 94}%`,
       '--size': `${1.2 + (index % 5) * 0.35}px`,
-      '--color': `var(--sparkle-${['gold', 'mint', 'pearl'][index % 3]})`,
+      '--color': `var(--sparkle-${['gold', 'rose', 'pearl'][index % 3]})`,
       '--drift-x': `${(index % 2 ? 1 : -1) * (6 + (index % 5) * 3)}px`,
       '--drift-y': `${-12 - (index % 7) * 4}px`,
       '--drift-duration': `${18 + (index % 7) * 3}s`,
@@ -59,9 +59,9 @@ onScopeDispose(() => document.removeEventListener('visibilitychange', onVisibili
 
 <style scoped>
 .background-sparkles {
-  --sparkle-gold: #bc943d;
-  --sparkle-mint: #67a584;
-  --sparkle-pearl: #95a57d;
+  --sparkle-gold: #bd8a61;
+  --sparkle-rose: #cc5574;
+  --sparkle-pearl: #be7888;
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -71,9 +71,9 @@ onScopeDispose(() => document.removeEventListener('visibilitychange', onVisibili
   opacity: 0.42;
 }
 :global(html[data-matchday-theme='dark'] .background-sparkles) {
-  --sparkle-gold: #f0d394;
-  --sparkle-mint: #a2e4c5;
-  --sparkle-pearl: #e1e9d0;
+  --sparkle-gold: #ffe0c5;
+  --sparkle-rose: #f08aa3;
+  --sparkle-pearl: #ffe5eb;
   opacity: 0.7;
 }
 .sparkle-drift {

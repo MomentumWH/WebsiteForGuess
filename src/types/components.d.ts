@@ -35,6 +35,7 @@ declare module 'vue' {
     MatchList: typeof import('./../components/matchday/MatchList.vue')['default']
     MatchScoreboard: typeof import('./../components/match-details/MatchScoreboard.vue')['default']
     MatchStatisticsPanel: typeof import('./../components/match-details/MatchStatisticsPanel.vue')['default']
+    MatchTrendPanel: typeof import('./../components/match-details/MatchTrendPanel.vue')['default']
     NAlert: typeof import('naive-ui')['NAlert']
     NAvatar: typeof import('naive-ui')['NAvatar']
     NBreadcrumb: typeof import('naive-ui')['NBreadcrumb']

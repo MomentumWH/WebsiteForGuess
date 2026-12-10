@@ -9,6 +9,7 @@ import MatchScoreboard from './MatchScoreboard.vue'
 import MatchFacts from './MatchFacts.vue'
 import MatchStatisticsPanel from './MatchStatisticsPanel.vue'
 import MatchEventsPanel from './MatchEventsPanel.vue'
+import MatchTrendPanel from './MatchTrendPanel.vue'
 import HeadToHead from './HeadToHead.vue'
 import TeamRecentForm from './TeamRecentForm.vue'
 const props = defineProps<{
@@ -69,6 +70,14 @@ const scope = computed(() =>
     </div>
     <template v-else>
       <MatchScoreboard :match="match" :now="now" />
+      <MatchTrendPanel
+        v-if="match.status === 'finished'"
+        :key="match.id"
+        :match="match"
+        :timeline="details?.timeline"
+        :statistics="details?.statistics"
+        :loading="loading"
+      />
       <MatchFacts
         v-if="match.status === 'finished'"
         :match="match"

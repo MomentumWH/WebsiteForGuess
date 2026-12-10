@@ -1,5 +1,5 @@
 import type { Match } from '../../src/data/matches.ts'
-import type { MatchEvent, EventPlayer } from '../../src/data/matchEvents.ts'
+import type { MatchEvent, EventPlayer, MatchShot } from '../../src/data/matchEvents.ts'
 import { londonKickoff } from './adapters.ts'
 import { providerTeamId } from './statisticsAdapters.ts'
 
@@ -22,6 +22,11 @@ function number(value: unknown, max = 180): number | null {
     ? value
     : null
 }
+function plEventTime(value: unknown): RegExpExecArray | null {
+  return typeof value === 'string'
+    ? /^(\d{1,3})(?:['′]?\+(\d{1,2}))?['′]$/.exec(value.trim())
+    : null
+}
 function side(value: unknown, match: Match): string {
   const official = id(value)
   if (official && official === providerTeamId(match.home, match.league)) return match.home.id
@@ -39,6 +44,44 @@ function sorted(events: MatchEvent[]): MatchEvent[] {
       a.id.localeCompare(b.id)
     )
   })
+}
+
+// 来源中的进球另行由已核实的进球时间线计入，扑救也不重复计为射门。
+export function normalizeMatchShots(rows: unknown[], match: Match): MatchShot[] | undefined {
+  const shots = new Map<string, MatchShot>()
+  const isPl = match.league === 'pl'
+  for (const entry of rows) {
+    const row = object(entry)
+    const type = String(row.type)
+    if (
+      isPl
+        ? !['attempt blocked', 'attempt saved', 'miss'].includes(type)
+        : !['SHOT_BLOCKED', 'SHOT_ON_GOAL', 'SHOT_WIDE', 'SHOT_POST', 'SHOT_WOODWORK'].includes(
+            type,
+          )
+    )
+      continue
+    if (!isPl && /EXTRA|OVERTIME|SHOOT_?OUT|^PENALTIES$/i.test(String(row.phase))) continue
+
+    const time = isPl ? plEventTime(row.time) : null
+    const minute = isPl
+      ? number(time ? Number(time[1]) : null)
+      : number(object(row.time ?? {}).minute)
+    if (minute === null) return undefined
+    if (minute > 90) continue
+    if (!isPl && (String(row.matchId) !== match.id.slice(4) || !text(row.id))) return undefined
+    const actor = isPl ? null : object(row.primaryActor)
+    const teamId = side(isPl ? row.team1 : object(actor?.team).id, match)
+    const key = isPl
+      ? `${type}:${row.timestamp}:${row.time}:${teamId}:${row.player1}`
+      : String(row.id)
+    shots.set(key, {
+      teamId,
+      minute,
+      onTarget: type === 'attempt saved' || type === 'SHOT_ON_GOAL',
+    })
+  }
+  return [...shots.values()]
 }
 export function normalizePlEvents(raw: unknown, lineup: unknown, match: Match): MatchEvent[] {
   if (!Array.isArray(raw) || !Array.isArray(lineup)) throw new Error('英超赛况格式变更')
@@ -69,8 +112,7 @@ export function normalizePlEvents(raw: unknown, lineup: unknown, match: Match): 
     const row = object(entry)
     if (row.type !== 'goal' && row.type !== 'substitution') continue
     const teamId = side(row.team1, match)
-    const time =
-      typeof row.time === 'string' ? /^(\d{1,3})(?:\+(\d{1,2}))?['′]$/.exec(row.time.trim()) : null
+    const time = plEventTime(row.time)
     const minute = time ? number(Number(time[1])) : null
     const addedMinute = time?.[2] ? number(Number(time[2])) : null
     const timestamp =

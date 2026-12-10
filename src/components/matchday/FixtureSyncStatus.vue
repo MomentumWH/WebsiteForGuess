@@ -247,10 +247,10 @@ function updatedLabel(value: string | null) {
   border-color: var(--md-accent, #b3c9a8);
 }
 .sync-button.is-loading {
-  color: #f4f9ec;
-  background: #315e42;
+  color: #fff9f8;
+  background: #b30d2b;
   border-color: var(--md-accent, #315e42);
-  box-shadow: 0 3px 10px #315e4214;
+  box-shadow: 0 3px 10px #b30d2b20;
 }
 .sync-button.is-success {
   background: var(--md-soft, #eaf2e3);
