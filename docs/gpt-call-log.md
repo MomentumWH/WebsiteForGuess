@@ -107,3 +107,15 @@ pnpm exec prettier --check AGENTS.md docs/gpt-rules.md docs/gpt-call-log.md READ
 - 关键执行：使用本地官方缓存确认英超补时格式并修正解析。英超样例射门总数与全场统计相差一次，欧冠样例可对账。旧缓存仍可读取。首次类型检查发现模式被推断为通用字符串，明确三种取值后复验通过。
 - 验证：`pnpm check`、`pnpm exec vite build --configLoader runner`、`node --test tests/matchTrend.test.ts tests/matchEvents.test.ts tests/matchDetails.test.ts`（16 项）、`git -c core.autocrlf=false diff --check` 通过。浏览器核对 18 段、390px 局部横向滚动、键盘选择、数据不足的回退及隔离官方缓存中阿森纳对里尔第 66–70 分钟 14 分。五项综合分通过测试数据验证。
 - 剩余问题：现有官方源未提供每五分钟控球率及威胁进攻实况，真实比赛现阶段只能显示事件威胁分或进球走势；未验证新增外部数据源。
+
+## GPT-20261210-005 · 同步最新代码与部署
+
+- 状态：部分完成
+- 开始时间：2026-12-10 10:54:08 +08:00
+- 构建修复开始时间：2026-12-10 10:54:46 +08:00
+- 结束时间：2026-12-10 10:56:11 +08:00
+- 用户目标：拉取最新代码并打包部署。
+- 实际范围：`docs/gpt-rules.md`、`docs/gpt-call-log.md`、`src/data/matchTrend.ts` 的 `buildMatchTrend`、`src/components/match-details/MatchTrendPanel.vue` 的 `trend`、`period` 与 `maximum`、`tests/matchTrend.test.ts`，以及代码版本和部署配置的核对。
+- 关键执行：`git pull --ff-only` 被当前环境禁用；通过 GitHub 官方 JSON API 核对远端 `main` 提交为 `e1f8f3a16cf74bb8d398bde2c5cc05fb8f4d9fc0`，与本地 `HEAD` 及提供的现网部署提交一致。预览构建报告引用的走势组件缺失，因此补齐组件和走势计算；赛果或数据不完整时不绘制，射门无法核对时退回进球走势。
+- 验证：`git rev-parse HEAD`、`node --test tests/matchTrend.test.ts`（3 项）、`./node_modules/.bin/vue-tsc --noEmit`、针对新增文件的 ESLint 和 Prettier 检查及 `git diff --check` 通过。未运行打包命令或手动部署。
+- 剩余问题：平台的后续构建和预览结果尚未验证，未发布生产环境；未进行浏览器视觉测试。
