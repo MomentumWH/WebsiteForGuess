@@ -107,3 +107,15 @@ pnpm exec prettier --check AGENTS.md docs/gpt-rules.md docs/gpt-call-log.md READ
 - 关键执行：使用本地官方缓存确认英超补时格式并修正解析。英超样例射门总数与全场统计相差一次，欧冠样例可对账。旧缓存仍可读取。首次类型检查发现模式被推断为通用字符串，明确三种取值后复验通过。
 - 验证：`pnpm check`、`pnpm exec vite build --configLoader runner`、`node --test tests/matchTrend.test.ts tests/matchEvents.test.ts tests/matchDetails.test.ts`（16 项）、`git -c core.autocrlf=false diff --check` 通过。浏览器核对 18 段、390px 局部横向滚动、键盘选择、数据不足的回退及隔离官方缓存中阿森纳对里尔第 66–70 分钟 14 分。五项综合分通过测试数据验证。
 - 剩余问题：现有官方源未提供每五分钟控球率及威胁进攻实况，真实比赛现阶段只能显示事件威胁分或进球走势；未验证新增外部数据源。
+
+## GPT-20261210-005 · 五分钟走势图视觉优化
+
+- 状态：已完成
+- 开始时间：2026-12-10 16:24:17 +08:00
+- 结束时间：2026-12-10 16:29:14 +08:00
+- 用户目标：美化比赛详情中的五分钟走势和指标明细。
+- 实际范围：`src/components/match-details/MatchTrendPanel.vue`（半场和可见时段派生、模板、样式）及本记录。保留任务前已有的走势组件、计算模块和测试文件。
+- 变更与原因：每屏展示一个半场的九个时段，两个半场共用全场柱高比例。调整主客颜色、网格、柱值标签和选中态，突出时段比分及领先方，五项指标按主客两列展示。窄屏使用堆叠明细和图表局部滚动，数据来源、计分口径和缺项提示沿用原数据。
+- 关键执行：在隔离官方缓存预览中检查阿森纳对里尔场次，截取新版图表。浏览器临时视口验证后已恢复。
+- 验证：`pnpm check`、`pnpm exec vite build --configLoader runner`、`node --test tests/matchTrend.test.ts`（3 项）及 `git -c core.autocrlf=false diff --check` 通过。应用内浏览器验证日夜主题、半场切换、时段点击与键盘选择、第 66–70 分钟 14 分的明细、390px 页面无横向溢出。
+- 剩余问题：极窄视口仍可在图表内部横向滑动。未逐一实测其他浏览器。
