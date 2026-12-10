@@ -107,3 +107,25 @@ pnpm exec prettier --check AGENTS.md docs/gpt-rules.md docs/gpt-call-log.md READ
 - 关键执行：使用本地官方缓存确认英超补时格式并修正解析。英超样例射门总数与全场统计相差一次，欧冠样例可对账。旧缓存仍可读取。首次类型检查发现模式被推断为通用字符串，明确三种取值后复验通过。
 - 验证：`pnpm check`、`pnpm exec vite build --configLoader runner`、`node --test tests/matchTrend.test.ts tests/matchEvents.test.ts tests/matchDetails.test.ts`（16 项）、`git -c core.autocrlf=false diff --check` 通过。浏览器核对 18 段、390px 局部横向滚动、键盘选择、数据不足的回退及隔离官方缓存中阿森纳对里尔第 66–70 分钟 14 分。五项综合分通过测试数据验证。
 - 剩余问题：现有官方源未提供每五分钟控球率及威胁进攻实况，真实比赛现阶段只能显示事件威胁分或进球走势；未验证新增外部数据源。
+
+## GPT-20261210-005 · 新版本发布准备
+
+- 状态：部分完成
+- 开始时间：2026-12-10 11:05:59 +08:00
+- 结束时间：2026-12-10 11:06:27 +08:00
+- 用户目标：打包并发布新版本。
+- 实际范围：`package.json`、`README.md`、`src/components/match-details/MatchDetailsWorkspace.vue`、`src/types/components.d.ts`、`tests/`、本记录和任务结果说明；未修改业务文件。
+- 变更与原因：检查当前源码和生产版本标识，当前提交与已发布的提交一致。发现比赛详情引用的 `MatchTrendPanel.vue` 文件缺失，未擅自删除功能或虚构缺失实现。
+- 验证：`pnpm check` 在类型检查阶段失败，报缺少 `./MatchTrendPanel.vue`；后续 lint 和格式检查未运行。`node --test tests/*.test.ts` 通过 57 项。未执行构建或发布，构建由平台自动验证，正式上线需用户在平台确认。
+- 剩余问题：需恢复缺失的比赛走势组件及其可能依赖，再重新验证；项目说明指出静态部署还需要单独提供或转发比赛 API，本次未验证线上接口。
+
+## GPT-20261210-006 · 修复发布构建缺失组件
+
+- 状态：已完成
+- 开始时间：2026-12-10 11:07:00 +08:00
+- 结束时间：2026-12-10 11:08:38 +08:00
+- 用户目标：修复比赛走势组件缺失导致的构建失败，准备新版本预览。
+- 实际范围：新增 `src/components/match-details/MatchTrendPanel.vue` 的 `trend`、`period`、`maximum` 和比赛切换监听器，新增 `src/data/matchTrend.ts` 的 `buildMatchTrend`，新增 `tests/matchTrend.test.ts`，更新本记录和任务结果说明。
+- 变更与原因：重新实现缺失的五分钟走势组件和计算逻辑。只在完整事件与常规时间赛果吻合时显示进球走势；射门和射正与全场统计对账后才计算事件威胁分，有分时控球率及威胁进攻数据时才计算综合分。数据不完整时显示说明，不虚构缺失指标。
+- 验证：`pnpm check` 通过类型、代码规范和格式检查；`node --test tests/*.test.ts` 通过 60 项；`git diff --check` 通过。未手动运行构建或发布，由平台验证预览构建并由用户决定正式上线。
+- 剩余问题：未实测线上比赛接口或浏览器界面；静态部署的比赛 API 仍需单独提供或转发。
