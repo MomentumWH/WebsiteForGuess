@@ -11,27 +11,29 @@ const props = defineProps<{
   error: string
 }>()
 defineEmits<{ refresh: [] }>()
-// 注释修改时间：2026-10-22
-// 用途与逻辑：生成技术统计行，按指标定义读取主客队数值，计算可用状态和对比占比。
+// 修改时间：2026-12-11；调用记录：GPT-20261211-001
+// 用途与逻辑：生成技术统计行，欧冠单列末 15 分钟控球，按双方数值计算对比占比。
 const rows = computed(() =>
-  statisticDefinitions.map((definition) => {
-    // 按指标读取主客队原始数值，未提供的指标保留为空。
-    const values = props.statistics?.metrics[definition.key] ?? [null, null]
-    // 只有双方数值齐全才允许比较，并计算总量供占比使用。
-    const available = values.every((value) => value !== null)
-    const sum = (values[0] ?? 0) + (values[1] ?? 0)
-    // 统一格式化显示值；数值缺失或总量为零时不生成有效占比。
-    return {
-      ...definition,
-      home: formatStatistic(definition.key, values[0]!),
-      away: formatStatistic(definition.key, values[1]!),
-      available,
-      homeShare: available && sum > 0 ? (values[0]! / sum) * 100 : 0,
-      awayShare: available && sum > 0 ? (values[1]! / sum) * 100 : 0,
-      homeMissing: values[0] === null,
-      awayMissing: values[1] === null,
-    }
-  }),
+  statisticDefinitions
+    .filter((definition) => definition.key !== 'possessionLast15' || props.match.league === 'ucl')
+    .map((definition) => {
+      // 按指标读取主客队原始数值，未提供的指标保留为空。
+      const values = props.statistics?.metrics[definition.key] ?? [null, null]
+      // 只有双方数值齐全才允许比较，并计算总量供占比使用。
+      const available = values.every((value) => value !== null)
+      const sum = (values[0] ?? 0) + (values[1] ?? 0)
+      // 统一格式化显示值；数值缺失或总量为零时不生成有效占比。
+      return {
+        ...definition,
+        home: formatStatistic(definition.key, values[0]!),
+        away: formatStatistic(definition.key, values[1]!),
+        available,
+        homeShare: available && sum > 0 ? (values[0]! / sum) * 100 : 0,
+        awayShare: available && sum > 0 ? (values[1]! / sum) * 100 : 0,
+        homeMissing: values[0] === null,
+        awayMissing: values[1] === null,
+      }
+    }),
 )
 // 注释修改时间：2026-10-22
 // 用途与逻辑：读取技术统计来源，随传入统计数据变化同步派生来源状态。
@@ -131,6 +133,9 @@ const updatedAt = computed(() =>
     <p class="detail-note">
       统计采用官方全场口径，可能包含加时，不包含点球大战；赛果与预测复盘仍采用常规时间比分。缺失数据与零值分别显示。“威胁进攻”与普通进攻次数独立，预期进球
       xG 不由比分或射门次数推算。
+    </p>
+    <p v-if="match.league === 'ucl'" class="detail-note">
+      末 15 分钟控球率按 UEFA 提供的独立窗口展示，五分钟走势图使用逐事件记录。
     </p>
   </section>
 </template>

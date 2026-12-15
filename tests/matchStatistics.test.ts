@@ -70,6 +70,7 @@ const rawUcl = () => [
     teamId: '75797',
     statistics: [
       { name: 'ball_possession', value: '47' },
+      { name: 'ball_possession_last_15', value: '49' },
       { name: 'attempts', value: '4' },
       { name: 'attempts_on_target', value: '0' },
       { name: 'attacks', value: '16' },
@@ -80,6 +81,7 @@ const rawUcl = () => [
     teamId: '52280',
     statistics: [
       { name: 'ball_possession', value: '53' },
+      { name: 'ball_possession_last_15', value: '51' },
       { name: 'attempts', value: '16' },
       { name: 'attempts_on_target', value: '8' },
       { name: 'attacks', value: '76' },
@@ -123,6 +125,7 @@ test('PL maps home/away by identity, uses total cards and derives pass accuracy'
 test('UEFA matches team IDs independent of order; ordinary attacks never become dangerous attacks', () => {
   const result = normalizeUefaStatistics(rawUcl(), ucl)
   assert.deepEqual(result.possession, [53, 47])
+  assert.deepEqual(result.possessionLast15, [51, 49])
   assert.deepEqual(result.shots, [16, 4])
   assert.deepEqual(result.shotsOnTarget, [8, 0])
   assert.deepEqual(result.yellowCards, [2, 1])

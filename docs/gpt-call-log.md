@@ -119,3 +119,63 @@ pnpm exec prettier --check AGENTS.md docs/gpt-rules.md docs/gpt-call-log.md READ
 - 关键执行：在隔离官方缓存预览中检查阿森纳对里尔场次，截取新版图表。浏览器临时视口验证后已恢复。
 - 验证：`pnpm check`、`pnpm exec vite build --configLoader runner`、`node --test tests/matchTrend.test.ts`（3 项）及 `git -c core.autocrlf=false diff --check` 通过。应用内浏览器验证日夜主题、半场切换、时段点击与键盘选择、第 66–70 分钟 14 分的明细、390px 页面无横向溢出。
 - 剩余问题：极窄视口仍可在图表内部横向滑动。未逐一实测其他浏览器。
+
+## GPT-20261211-001 · 欧冠官方走势数据核验
+
+- 状态：已完成
+- 开始时间：2026-12-11 08:37:16 +08:00
+- 结束时间：2026-12-11 08:41:03 +08:00
+- 用户目标：确认欧冠官方数据接口能否补全五分钟走势并校准数据。
+- 实际范围：`server/football/statistics.ts` 缓存刷新判断、`statisticsAdapters.ts` 的 `normalizeUefaStatistics`、`src/data/matchStatistics.ts` 的字段校验、`MatchStatisticsPanel.vue` 的 `rows` 和说明、`tests/matchStatistics.test.ts`、`docs/official-football-api.md` 与本记录。
+- 变更与原因：欧冠技术统计单列官方末 15 分钟控球率，旧缓存兼容读取并重新尝试更新。该字段属于独立的汇总窗口，不分摊至五分钟走势图。普通进攻和威胁进攻保持独立。
+- 关键执行：沙箱内请求返回 EACCES，获准后对已有 UEFA 比赛、事件、球队统计三个 JSON 接口发起只读请求，均返回 200。核对 `2049653` 的常规比分 2:4、射门 17:10、射正 3:5、全场控球 52%:48%、末 15 分钟控球 68%:32%。逐事件汇总与官方射门、射正总数一致。复核本地另一场官方原始样本确认末段控球是单个汇总。未抓取网页。
+- 验证：`pnpm check`、`pnpm exec vite build --configLoader runner`、`node --test tests/matchStatistics.test.ts tests/matchTrend.test.ts tests/matchEvents.test.ts`（14 项）、`git -c core.autocrlf=false diff --check` 通过。未另做浏览器页面验收。
+- 剩余问题：已核验响应没有连续五分钟控球率或威胁进攻字段，现有走势仍用进球、射门、射正计分，未确认另有公开的细分数据接口。
+
+## GPT-20261211-002 · 英超官方走势数据核验
+
+- 状态：已完成
+- 开始时间：2026-12-11 09:02:59 +08:00
+- 结束时间：2026-12-11 09:04:41 +08:00
+- 用户目标：核实英超官网的结构化数据是否可用于补充并校准五分钟走势。
+- 实际范围：读取 `server/football/service.ts`、`events.ts`、`statistics.ts`、`eventAdapters.ts` 及样例缓存。更新 `docs/official-football-api.md` 和本记录，未修改业务文件。
+- 变更与原因：记录英超官方现有接口可用于赛况及全场统计交叉核对。样例逐事件射正与全场一致，射门相差一次，保留既有“已记录事件”提示。
+- 关键执行：只读查询 `2645245` 的 `stats`、`lineups` 与 `commentary` 两页，均返回 200 JSON。单场基础详情请求和一次重试超时，完赛状态及 2:1 比分由已有官方缓存核对。未抓取网页。
+- 验证：使用 Node 运行现有统计与事件适配器，并与缓存比分核对。`pnpm exec prettier --check docs/official-football-api.md docs/gpt-call-log.md` 及 `git -c core.autocrlf=false diff --check` 通过。本次仅文档改动，未运行应用构建。
+- 剩余问题：所核验响应中未发现末 15 分钟控球率、五分钟控球率或威胁进攻字段。未确认另有公开的细分接口，射门差异未强行分配到某个时段。
+
+## GPT-20261215-001 · 赛程同步失败排查
+
+- 状态：已完成
+- 开始时间：2026-12-15 11:17:42 +08:00
+- 结束时间：2026-12-15 11:19:24 +08:00
+- 用户目标：诊断手动同步赛程经常失败的原因。
+- 实际范围：读取赛程服务、分页、API 中间件、前端同步状态与本地赛季缓存，未修改业务文件。
+- 变更与原因：记录故障证据。两项赛事并行，每项赛程分页顺序拉取，共用 25 秒上游预算；单来源失败保留该联赛此前完整缓存。手动与自动刷新共用服务端结果，失败后 60 秒内可能仍读到同一结果。
+- 关键执行：读取 12 月 11 日 10:35 的缓存记录，英超上游超时、欧冠成功。按生产分页函数及相同超时设置直查已授权的官方 JSON，本轮英超前两页 HTTP 200，第三页报 `UND_ERR_CONNECT_TIMEOUT`，英超整轮约 18.9 秒；欧冠三页均 HTTP 200，约 8.6 秒取得 234 场。
+- 验证：本地缓存与一次实时只读请求复现结论一致。`pnpm exec prettier --check docs/gpt-call-log.md` 和 `git -c core.autocrlf=false diff --check` 通过。未改业务代码，未运行构建。
+- 剩余问题：未确认连接超时发生在网络路径的哪一环，也未核对线上部署日志或统计失败频率；本轮未观察到 HTTP 429。
+
+## GPT-20261215-002 · 本地项目启动
+
+- 状态：已完成
+- 开始时间：2026-12-15 11:28:46 +08:00
+- 结束时间：2026-12-15 11:30:00 +08:00
+- 用户目标：确认如何在本机启动项目并核对运行状态。
+- 实际范围：启动配置、本地服务和调用记录。
+- 变更与原因：使用已有 `dist` 运行 Node 服务，未修改业务文件或重新构建。
+- 关键执行：核对 Node 24.12.0、pnpm 10.27.0 和开发端口 4444。运行 `pnpm start`，监听 `127.0.0.1:4446`；`.env.local` 为可选文件，当前缺失不影响启动。
+- 验证：HTTP 请求首页返回 200 且包含 MATCHDAY，`/api/football/matches` 返回 200 和 614 场缓存赛事。`pnpm exec prettier --check docs/gpt-call-log.md` 与 `git -c core.autocrlf=false diff --check` 通过。
+- 剩余问题：本轮两项官方数据均使用缓存，未验证实时同步或开发服务器。
+
+## GPT-20261215-003 · 项目整体分析
+
+- 状态：进行中
+- 开始时间：2026-12-15 16:20:50 +08:00
+- 结束时间：未结束
+- 用户目标：梳理当前项目的定位、架构、数据流、测试与质量状况，并给出后续改进建议。
+- 实际范围：只读分析；预计覆盖 `README.md`、`docs/`、`src/`、`server/`、`tests/` 与构建配置。未修改业务文件，任务开始前已存在的 `docs/gpt-call-log.md`、`docs/official-football-api.md` 等 7 个文件改动予以保留。
+- 变更与原因：按项目留痕规范新增本条进行中记录；分析本身不改动业务代码。
+- 关键执行：已按规范读取 `AGENTS.md`、`docs/gpt-rules.md` 与本记录，检查工作区差异并分配新编号；后续读取与验证结果将在本条内更新。
+- 验证：尚未执行；结束后填写实际命令及结果。
+- 剩余问题：待分析后确认。

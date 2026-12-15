@@ -3,6 +3,7 @@ import type { FootballSource } from './football.ts'
 
 export const statisticDefinitions = [
   { key: 'possession', label: '控球率', unit: '%', decimals: 1, percentage: true },
+  { key: 'possessionLast15', label: '末 15 分钟控球率', unit: '%', decimals: 1, percentage: true },
   { key: 'shots', label: '射门次数', unit: '', decimals: 0 },
   { key: 'shotsOnTarget', label: '射正次数', unit: '', decimals: 0 },
   { key: 'expectedGoals', label: '预期进球 xG', unit: '', decimals: 2 },
@@ -18,7 +19,10 @@ export const statisticDefinitions = [
   { key: 'saves', label: '扑救', unit: '', decimals: 0 },
 ] as const
 export type StatisticKey = (typeof statisticDefinitions)[number]['key']
-export type StatisticValues = Record<StatisticKey, [number | null, number | null]>
+type StatisticPair = [number | null, number | null]
+export type StatisticValues = Record<Exclude<StatisticKey, 'possessionLast15'>, StatisticPair> & {
+  possessionLast15?: StatisticPair
+}
 export interface MatchStatistics {
   matchId: string
   season: number
@@ -72,6 +76,8 @@ export function isMatchStatistics(value: unknown, match?: Match): value is Match
     return false
   return statisticDefinitions.every((definition) => {
     const pair = s.metrics[definition.key]
+    // 旧版缓存没有末 15 分钟控球率，仍可用于展示既有统计。
+    if (definition.key === 'possessionLast15' && pair === undefined) return true
     return (
       Array.isArray(pair) &&
       pair.length === 2 &&

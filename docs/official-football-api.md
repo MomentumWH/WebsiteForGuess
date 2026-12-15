@@ -65,7 +65,9 @@
 2026-10-16 实测以下官方结构化 JSON 端点；只在进入已完赛详情时请求，通过详情响应的 `statistics` 返回，不增加首页加载请求。
 
 - 英超：`https://sdp-prem-prod.premier-league-prod.pulselive.com/api/v2/matches/<matchId>/stats`。响应数组按 `side: Home/Away` 分配，并校验 `teamId`，不依赖数组顺序。使用 `possessionPercentage`、`totalScoringAtt`、`ontargetScoringAtt`、`fkFoulLost`、`totalYelCard`、`totalRedCard`、`totalOffside`、`cornerTaken`、`saves`、`totalPass`。黄牌必须使用总数 `totalYelCard`；`yellowCard` 并非该总数字段。传球成功率由 `accuratePass / totalPass × 100` 计算并保留一位小数，缺失或分母无效时不计算。
+- 2026-12-11 复核阿森纳对利兹联（`2645245`）：`stats`、`lineups` 与 `commentary` 两页均返回 HTTP 200 和 JSON。官方全场统计为控球率 58%:42%、射门 13:11、射正 6:5；按当前项目口径汇总逐事件数据为射门 14:11、射正 6:5，阿森纳射门数相差一次，维持“已记录事件”口径。进球时间为 55′（利兹联）、62′、70′（阿森纳），与此前缓存的完赛 2:1 一致。单场基础详情本次请求及重试均超时。已核验响应中没有末 15 分钟控球率、连续五分钟控球率或威胁进攻字段。
 - 欧冠：`https://matchstats.uefa.com/v2/team-statistics/<matchId>`。按官方球队编号匹配双方，读取 `statistics[].name/value`：`ball_possession`、`attempts`、`attempts_on_target`、`fouls_committed`、`yellow_cards`、`red_cards`、`offsides`、`corners`、`saves`、`passes_attempted`、`passes_accuracy`、`attacks`。数值字符串经过类型和范围校验。
+- 2026-12-11 复核阿森纳对皇家马德里（`2049653`）：比赛接口给出常规时间 2:4，事件汇总与球队统计相符（射门 17:10，射正 3:5）。球队统计的 `ball_possession_last_15` 为末 15 分钟的单个汇总值（68%:32%），单独展示，不参与五分钟计分。该统计响应及事件响应未见连续分段控球率或威胁进攻字段。
 - 当前两个实测端点没有提供预期进球 xG 或威胁进攻。两项均保留为 `null` 并显示“官方未提供”；普通 `attacks` 单列为进攻次数，不能作为威胁进攻。真实零值显示 `0`，缺失或无效值不转成零。
 - 统计使用官方全场口径，可能包含加时，不含点球大战；不改变预测复盘所使用的常规时间比分。`period: 'full-match'` 在契约中明确区分统计口径。
 - `server/football/statisticsAdapters.ts` 负责字段映射；`server/football/statistics.ts` 负责按需同步、8 秒超时、并发请求合并、24 小时成功缓存，以及空数据/异常后 1 分钟重试。点击“更新统计”遵循同一缓存间隔。

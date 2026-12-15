@@ -41,6 +41,7 @@ export function createMatchStatisticsService(
       : 0
     if (
       previous?.source.state === 'success' &&
+      (match.league !== 'ucl' || previous.metrics.possessionLast15 !== undefined) &&
       Object.values(previous.metrics).some((pair) => pair.some((n) => n !== null)) &&
       freshUntil > clock() &&
       Date.parse(previous.checkedAt) <= clock()

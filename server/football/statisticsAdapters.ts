@@ -91,6 +91,7 @@ export function normalizeUefaStatistics(value: unknown, match: Match): Statistic
     passAccuracy: 'passes_accuracy',
     attacks: 'attacks',
   } as const
+  const possessionLast15: NonNullable<StatisticValues['possessionLast15']> = [null, null]
   for (const [index, team] of [match.home, match.away].entries()) {
     const expected = providerTeamId(team, 'ucl')
     const row = rows.find((r) => String(r.teamId) === expected)
@@ -107,7 +108,9 @@ export function normalizeUefaStatistics(value: unknown, match: Match): Statistic
         key === 'possession' || key === 'passAccuracy',
         key !== 'possession' && key !== 'passAccuracy',
       )
+    possessionLast15[index] = metric(stats.get('ball_possession_last_15'), true, false)
   }
+  metrics.possessionLast15 = possessionLast15
   // Neither verified endpoint exposes xG or dangerous attacks; ordinary attacks stay separate.
   return metrics
 }
