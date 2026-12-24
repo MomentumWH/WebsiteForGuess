@@ -68,6 +68,12 @@ const finished = computed(() => props.match.status === 'finished' || !!props.mat
   </article>
 </template>
 <style scoped>
+@property --fixture-laser-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 18deg;
+}
+
 .match-card {
   border: 1px solid var(--md-border, #e9ede6);
   border-radius: 9px;
@@ -82,6 +88,83 @@ const finished = computed(() => props.match.status === 'finished' || !!props.mat
   border-color: var(--md-accent, #a3bcaa);
   translate: 0 -2px;
   box-shadow: 0 5px 16px #315e420b;
+}
+.has-laser-hover:not(.fixture-leave-active) {
+  position: relative;
+  --fixture-laser-colors: #ff639d, #b874ff, #53cfff, #7ef3bd, #ffe39e, #ff639d;
+  --fixture-laser-glow: #d978ff50;
+}
+:global(html[data-matchday-theme='light']) .has-laser-hover {
+  --fixture-laser-colors: #dc2676, #8542d5, #087eba, #00846d, #b26713, #dc2676;
+  --fixture-laser-glow: #9c42cf36;
+}
+
+@supports (mask-composite: exclude) {
+  .has-laser-hover::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    padding: 2px;
+    content: '';
+    border-radius: inherit;
+    background: conic-gradient(from var(--fixture-laser-angle, 18deg), var(--fixture-laser-colors));
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+  .has-laser-hover:has(:focus-visible)::after {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .match-card.has-laser-hover:not(
+      :is(.fixture-move, .fixture-enter-active, .fixture-leave-active)
+    ) {
+    transition:
+      scale 230ms cubic-bezier(0.22, 1, 0.36, 1),
+      translate 230ms ease,
+      box-shadow 230ms ease,
+      border-color 230ms ease;
+  }
+  .match-card.has-laser-hover:hover:not(:is(.fixture-enter-active, .fixture-leave-active)) {
+    z-index: 2;
+    scale: 1.018;
+    box-shadow:
+      inset 0 1px 0 var(--lg-shine, transparent),
+      0 0 16px var(--fixture-laser-glow),
+      0 8px 18px var(--lg-shadow, #32152d24);
+  }
+  .has-laser-hover:hover:not(:is(.fixture-enter-active, .fixture-leave-active))::after {
+    opacity: 1;
+    animation: fixture-laser-orbit 2.8s linear infinite;
+  }
+}
+
+@keyframes fixture-laser-orbit {
+  to {
+    --fixture-laser-angle: 378deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-card.has-laser-hover:hover:not(:is(.fixture-enter-active, .fixture-leave-active)) {
+    scale: none;
+    translate: none;
+  }
+  .has-laser-hover::after {
+    transition: none;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .has-laser-hover::after {
+    display: none;
+  }
 }
 .card-top {
   padding: 13px 12px 0;

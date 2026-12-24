@@ -170,12 +170,352 @@ pnpm exec prettier --check AGENTS.md docs/gpt-rules.md docs/gpt-call-log.md READ
 
 ## GPT-20261215-003 · 项目整体分析
 
-- 状态：进行中
+- 状态：已完成
 - 开始时间：2026-12-15 16:20:50 +08:00
-- 结束时间：未结束
+- 结束时间：2026-12-15 16:23:28 +08:00
 - 用户目标：梳理当前项目的定位、架构、数据流、测试与质量状况，并给出后续改进建议。
-- 实际范围：只读分析；预计覆盖 `README.md`、`docs/`、`src/`、`server/`、`tests/` 与构建配置。未修改业务文件，任务开始前已存在的 `docs/gpt-call-log.md`、`docs/official-football-api.md` 等 7 个文件改动予以保留。
-- 变更与原因：按项目留痕规范新增本条进行中记录；分析本身不改动业务代码。
-- 关键执行：已按规范读取 `AGENTS.md`、`docs/gpt-rules.md` 与本记录，检查工作区差异并分配新编号；后续读取与验证结果将在本条内更新。
-- 验证：尚未执行；结束后填写实际命令及结果。
-- 剩余问题：待分析后确认。
+- 实际范围：只读分析；覆盖 `README.md`、`AGENTS.md`、`docs/`、构建配置、`src/` 路由与主要组件、`server/` 数据服务及 `tests/`。未修改业务文件；仅在本记录中追加任务条目。任务开始时已有 7 个未提交文件改动，其中除本记录外的 6 个文件均未触碰。
+- 变更与原因：按留痕规范记录本次只读分析；业务源码、数据缓存与依赖均未改动。
+- 关键执行：核对技术栈与运行方式；梳理三条匿名路由共用 `MatchdayView`、后台路由按需加载、前台状态主要由组合式函数与本地存储承载；确认 Node 服务通过 Vite 插件与独立 `server/start.ts` 提供同源 `/api/football` 与 `/api/squad`，官方 JSON 数据经适配、分页校验、请求合并、内存与磁盘缓存后进入页面，失败时按来源保留上次成功数据。识别出核心风险：官方接口无公开 SLA、客户端预测锁定可被绕过、无账号与服务端不可篡改记录、主工作台单文件较大。未调用未授权数据源，未进行网页抓取。
+- 验证：`pnpm check` 通过（TypeScript、ESLint、全项目格式）；`node --test tests/*.test.ts` 共 60 项全部通过；`git -c core.autocrlf=false diff --check` 通过。`pnpm build` 未执行：沙箱要求删除 `dist/assets` 且用户拒绝了相关授权，因此没有重试，也没有用构建到其它目录规避；生产构建结果本轮未获验证。
+- 剩余问题：官方接口稳定性与授权条款不受项目控制；后台登录仍为本地 Mock；预测仅保存在浏览器 localStorage，客户端锁定不具备安全约束力；`MatchdayWorkspace.vue` 约 1686 行，后续维护可拆分栏目视图与样式；未在本轮做浏览器交互验收或线上部署日志核查。
+
+## GPT-20261217-001 · 后端开发路径提纲
+
+- 状态：已完成
+- 开始时间：2026-12-17 15:24:20 +08:00
+- 结束时间：2026-12-17 15:25:45 +08:00
+- 用户目标：为现有赛事预测项目准备一套负责数据源存储与分析的新后端，先输出开发路径提纲与前期准备清单。
+- 实际范围：新增 `docs/backend-development-roadmap.md`，更新本记录；方案参考现有 `server/`、`src/data/`、`docs/official-football-api.md`、`docs/arsenal-squad.md` 与项目规则。未修改业务源码、依赖或数据缓存；任务开始时已有的 `docs/gpt-call-log.md` 改动来自上一任务，已保留。
+- 变更与原因：把前期准备固化为可执行的阶段提纲。建议先保持三个现有同源 API 契约不变，以仓储层把 `.cache/football` 文件缓存迁移到 PostgreSQL，再依次接入 ingest 调度、账号与服务端预测锁定、分析服务、可观测性和前端渐进迁移；文档同时列出必须保留的数据口径与前期待确认项。
+- 关键执行：读取调用规则、调用记录、阵容与官方接口文档，核对当前工作区状态并分配新编号；编写目标架构、来源/比赛/阵容/预测四类数据模型、7 个开发阶段及验收标准、接口演进顺序、风险清单和准备清单。未发起外部数据请求，未进行网页抓取。
+- 验证：`pnpm exec prettier --check docs/backend-development-roadmap.md docs/gpt-call-log.md` 与 `git -c core.autocrlf=false diff --check` 最终通过。首次格式检查发现新文档未格式化，随后运行 `pnpm exec prettier --write docs/backend-development-roadmap.md` 并复验通过。未运行应用测试与构建，因为本次仅新增和整理文档，没有业务代码改动。
+- 剩余问题：数据库部署形态、是否引入 Redis、账号体系与单服务/Worker 拆分仍需用户确认；具体禁用词库未提供，服务端仅预留检查入口。本任务没有实现后端代码或接入真实数据库。
+
+## GPT-20261217-002 · 独立后端包开发
+
+- 状态：已完成
+- 开始时间：2026-12-17 15:27:50 +08:00
+- 结束时间：2026-12-17 15:37:57 +08:00
+- 用户目标：按上一任务形成的路线图，在项目中单开后端包，依次实现数据源存储、接入调度、账号预测、分析服务、可观测性与兼容接口。
+- 实际范围：新增 `backend/` 独立包：`package.json`、`tsconfig.json`、`README.md`、`.env.example`、`sql/001_init.sqlite.sql`、`sql/001_init.postgres.sql`；源码包括 `src/config.ts`、`src/types.ts`、`src/observability.ts`、`src/index.ts`、`src/db/{schema,repository}.ts`、`src/utils/{id,http,content}.ts`、`src/sources/ingest.ts`、`src/services/{auth,prediction,analytics}.ts`、`src/api/{router,server}.ts`；测试包括 `tests/{helpers,repository,auth-prediction,analytics,ingest,api}.test.ts`。另修改根目录 `.gitignore`、`package.json` 与本记录。未修改前端 Vue/TS 业务源码；任务开始时已有的 `docs/backend-development-roadmap.md` 与上一任务记录均保留。
+- 变更与原因：把路线图落地为可运行、可测试的基础后端骨架。由于数据库形态、Redis 与账号方式未明确，采用合理默认：Node 内置 SQLite 作本地关系存储并保留可回放原始响应，PostgreSQL 适配器按需加载 `pg`，账号使用邮箱口令与会话令牌，单服务内嵌调度，不引入 Redis。保留三个现有同源 API 契约，新增认证、预测、分析、健康和管理接口；预测锁定由服务端时间与开球时间裁决并写审计记录。
+- 关键执行：按阶段实现仓储与 schema、官方 JSON 接入、来源健康、账号与预测、分析服务、HTTP 路由与请求日志。接入层复用现有 `server/football`、`server/squad` 的纯适配器与分页逻辑，分析层复用 `src/data` 领域函数以保证口径一致，未发起真实外部数据请求，未进行网页抓取。首轮后端测试因 Node 22 的 TypeScript 剥离模式不支持构造参数属性而失败，已改为显式字段赋值；分析测试对近五场交锋的预期修正为 1 场；ESLint 报出的控制字符正则已改为逐字符检查；后端 `typecheck` 脚本改为从根目录调用 `tsc`。
+- 验证：`pnpm --dir backend check` 通过（后端 TypeScript 类型检查 + 6 项测试全部通过）；`pnpm check` 通过（根项目 TypeScript、ESLint、全项目格式）；`node --test tests/*.test.ts` 通过（原有 60 项测试全部通过）；`git -c core.autocrlf=false diff --check` 通过。生产构建 `pnpm build` 未运行：本任务未改前端构建产物，且此前构建所需删除 `dist/assets` 的授权被用户拒绝，本轮未重试。
+- 剩余问题：PostgreSQL 适配器尚未连接真实数据库验证；UEFA 名单仍仅用本地缓存；内容检查只做通用约束，具体禁用词库未提供；前端尚未切换到新后端，本包只提供可替换的同源接口；定时任务仍在单进程内，未拆独立 Worker；未做浏览器端到端验收和线上部署。
+
+## GPT-20261217-003 · 配合后端启动前端项目
+
+- 状态：已完成
+- 开始时间：2026-12-17 15:42:44 +08:00
+- 结束时间：2026-12-17 15:47:50 +08:00
+- 用户目标：在当前 `newVersion_useData` 分支上，让前端项目使用新后端包的数据启动并验证可访问。
+- 实际范围：修改 `vite.config.ts` 增加后端代理模式，更新 `.env.football.example`、根目录 `package.json`、`backend/README.md`、`backend/package.json`、`backend/tsconfig.json`，新增 `backend/scripts/seed.ts` 与本地忽略的 `.env.development.local`，更新本记录。未修改前端 Vue/TS 业务源码；任务开始前已有的后端包、路线图与上一任务改动均保留。
+- 变更与原因：旧 Vite 插件会优先提供原赛程服务，默认代理还会去掉 `/api` 前缀；新增 `USE_MATCHDAY_BACKEND=true` 开关后，插件被跳过，`/api` 原样代理到 `BACKEND_PROXY_TARGET`。因未发现 `.cache/football` 本地缓存，新增入库脚本通过已授权的官方 JSON 接口把数据写入后端 SQLite，未回退网页抓取。两个本地服务保持运行以便页面预览。
+- 关键执行：确认分支为 `newVersion_useData` 且 4444/4450 端口可用；运行 `pnpm backend:seed`，取得欧冠 234 场、2 场赛后资料、29 名球员；英超官方接口请求超时，来源保留为 `error`，没有补造数据。启动后端 `pnpm --dir backend dev`（`127.0.0.1:4450`）与前端 `pnpm dev`（`127.0.0.1:4444`）。验证前端首页、代理后的赛程、比赛详情和阵容接口均返回 200。首次全项目格式检查因 `backend/README.md` 未格式化失败，修正后复验通过。
+- 验证：`pnpm backend:seed` 通过并写入 234 场可读取比赛；`curl http://127.0.0.1:4450/api/health` 返回 `status=ok`；`curl http://127.0.0.1:4444/` 返回 200 且包含 MATCHDAY；代理后的 `/api/football/matches` 返回 234 场、阿森纳 8 场、来源状态 `pl:error`、`ucl:success`；比赛详情 `/api/football/matches/ucl-2048621` 返回 200，含 4 个赛季、8 个来源、技术统计与赛况；阵容接口返回 200，含 29 名球员与 5 场范围。`pnpm --dir backend check` 通过；`pnpm check` 与 `git -c core.autocrlf=false diff --check` 最终通过。生产构建未运行，原因同上一任务。
+- 剩余问题：英超官方 JSON 接口本轮请求超时，页面会显示该来源同步失败；UEFA 名单仍只使用本地缓存，球员逐场数据为 0；前端预测仍使用 localStorage，尚未切换到新后端账号预测接口；没有做浏览器自动化交互验收，生产部署未验证。
+
+## GPT-20261217-004 · MySQL 环境检查与安装
+
+- 状态：已完成
+- 开始时间：2026-12-17 15:48:41 +08:00
+- 结束时间：2026-12-17 16:37:12 +08:00
+- 用户目标：确认项目数据库采用 MySQL，检查当前 Windows 电脑是否已安装 MySQL；未安装时完成安装，并验证本地可用性。
+- 实际范围：检查 PATH 命令、Windows 服务、已安装程序、常见目录与包管理器；更新 `docs/backend-development-roadmap.md`、`backend/README.md`、`.workbuddy/memory/MEMORY.md`，新增 `.workbuddy/memory/2026-12-17.md`，并更新本记录。未修改后端业务源码。任务开始时已有的后端包、前端配置和调用记录改动均保留。
+- 变更与原因：用户明确项目数据库选型为 MySQL。检测结果：PATH 中无 `mysql`/`mysqld`，无 MySQL 服务，注册表与常见安装目录均无 MySQL；winget 可用但当前进程不是管理员。winget 首次安装因无法连接 `cdn.mysql.com` 失败，随后改用官方 ZIP 便携安装：下载一度停滞，取消后以 `curl -C -` 断点续传完成，解压到用户目录，初始化数据目录并启动本地实例。这样避免系统级安装和 UAC，不需要管理员权限。
+- 关键执行：安装目录为 `C:\Users\Administrator\mysql-8.4.9\mysql-8.4.9-winx64`；`my.ini` 配置端口 3306、仅监听 127.0.0.1、utf8mb4、UTC 会话时区；使用 `--initialize-insecure` 初始化，root 用户当前为空密码，仅适合本机开发。执行 `mysqladmin ping` 返回 `mysqld is alive`，`SELECT VERSION()` 返回 `8.4.9`，创建 `matchday` 数据库；将 bin 目录加入当前用户 PATH，新开终端才会生效。官方 ZIP 的 SHA256 已计算为 `5795BA250E89290F7507ED3BCC6A655BE373616ABB58B877ACDEA71E1B8F4E8C`，未与官方校验值逐项核对。
+- 验证：`Get-Command mysql,mysqld,mysqladmin` 与常见目录检查确认安装前不存在 MySQL；`winget install --id Oracle.MySQL --exact ...` 因 `InternetOpenUrl() failed / 0x80072efd` 失败；`curl -L --fail -C - --retry 20 --retry-all-errors` 完成下载；`mysqld --initialize-insecure --console` 初始化成功；`mysqladmin --protocol=tcp -h127.0.0.1 -P3306 -uroot ping` 返回 `mysqld is alive`；`mysql --protocol=tcp -h127.0.0.1 -P3306 -uroot -e "SELECT VERSION(); SHOW DATABASES;"` 返回 8.4.9 且包含 `matchday`。未运行项目全量检查，因为本轮只改文档、项目记忆与环境，未改前端或后端业务代码。
+- 剩余问题：后端包目前仍默认 SQLite/可选 PostgreSQL，MySQL 仓储适配器尚未实现，数据库选型变更只写入文档与长期记忆；MySQL 以手动进程方式运行，未注册 Windows 服务，重启电脑后需重新启动；root 空密码仅限本机开发，生产必须设置密码并收紧权限；PATH 更新需新开终端生效。
+
+## GPT-20261217-005 · 配置 MySQL root 密码
+
+- 状态：已完成
+- 开始时间：2026-12-17 16:39:30 +08:00
+- 结束时间：2026-12-17 16:40:02 +08:00
+- 用户目标：将本地 MySQL 默认账号 root 的密码设置为用户指定的新密码，并验证可用。
+- 实际范围：更新本地 MySQL 实例的 `root@localhost` 账号凭据并验证登录；未修改业务源码，未在日志或回复中记录密码明文。
+- 变更与原因：用户要求完成本地数据库账号配置，便于后续 MySQL 仓储适配器联调。检查发现上一任务的 MySQL 后台进程随中断被终止，因此先重新启动实例，再执行 `ALTER USER 'root'@'localhost' IDENTIFIED BY ...` 修改凭据并刷新权限。
+- 关键执行：重新启动本地 MySQL 8.4.9 实例并确认 `mysqladmin ping` 返回 `mysqld is alive`；通过 TCP 连接执行 root 密码修改。未新增或修改 Windows 服务，未把凭据写入项目文件或调用记录。
+- 验证：使用新密码连接 `127.0.0.1:3306` 成功，`SELECT CURRENT_USER(), VERSION()` 返回 `root@localhost` 与 `8.4.9`，`SHOW DATABASES` 仍包含 `matchday`；不带密码的旧连接被拒绝。MySQL 实例当前在后台运行，重启电脑后仍需手动启动（尚未注册 Windows 服务）。
+- 剩余问题：后端包尚未实现 MySQL 仓储适配器；后端本地环境文件未写入数据库凭据，待适配器实现时再接入。
+
+## GPT-20261217-006 · 后端整体切换到 MySQL
+
+- 状态：已完成
+- 开始时间：2026-12-17 16:41:34 +08:00
+- 结束时间：2026-12-17 16:46:01 +08:00
+- 用户目标：把项目中原来使用的 SQLite/PostgreSQL 后端存储整体替换为 MySQL，并迁移现有本地数据、更新测试与文档。
+- 实际范围：为 `backend/` 安装 `mysql2@3.27.0`；修改 `backend/package.json`、`backend/tsconfig.json`、`backend/.env.example`、`backend/README.md`、`backend/src/config.ts`、`backend/src/db/schema.ts`、`backend/src/db/repository.ts`、`backend/src/index.ts`、`backend/src/api/router.ts`、`backend/scripts/seed.ts` 及全部后端测试；新增 `backend/scripts/migrate-sqlite.ts` 与 `backend/sql/001_init.mysql.sql`，删除旧 SQLite/PostgreSQL SQL 文件；新增被 Git 忽略的 `backend/.env.local` 与测试数据库。更新根 `package.json`、`docs/backend-development-roadmap.md`、`.workbuddy/memory/MEMORY.md`、`.workbuddy/memory/2026-12-17.md` 与本记录。未修改前端业务源码，未记录数据库密码。
+- 变更与原因：项目数据库正式切换为 MySQL，移除 SQLite/PostgreSQL 运行时适配器和 `BACKEND_STORE` 选择；仓储改为 `mysql2` 连接池与 MySQL DDL，`meta` 表列名改为避免保留字冲突，JSON 负载改为 `LONGTEXT`。连接串改由 `DATABASE_URL` 必填，测试使用 `TEST_DATABASE_URL` 为每个用例创建并删除独立临时数据库。旧 SQLite 文件仅保留作一次性迁移来源，不再被服务读取。
+- 关键执行：`pnpm --dir backend add mysql2` 成功；创建 `matchday_test` 基础库并写入本地忽略的 `.env.local`；执行 `pnpm --dir backend migrate:sqlite`，从旧 SQLite 迁移 234 场比赛、2 份技术统计、2 份赛况、1 份阵容、5 个批次、16 份原始响应、4 条来源状态；MySQL 中核对数量一致，测试临时库已清理。后端以 MySQL 启动，健康检查返回 `store: mysql`，赛程接口返回 234 场（阿森纳 8 场），比赛详情与阵容接口正常。
+- 验证：`pnpm --dir backend check` 通过（类型检查 + 6 项 MySQL 测试全部通过）；`pnpm check` 通过（全项目类型、ESLint、格式）；`git -c core.autocrlf=false diff --check` 通过；`mysqladmin ping` 正常；`curl http://127.0.0.1:4450/api/health` 返回 `store: mysql`。生产构建 `pnpm build` 未运行，原因同前：构建所需删除 `dist/assets` 的授权曾被拒绝，未重试。
+- 剩余问题：MySQL 仍以手动后台进程运行，未注册 Windows 服务；本地 root 凭据放在被 Git 忽略的 `backend/.env.local`，生产需改用专用低权限账号并设置密码策略；旧 SQLite 文件保留作迁移回退，可在确认无需回滚后删除；前端预测仍使用 localStorage；未做浏览器端到端验收。
+
+## GPT-20261217-007 · 启动时自动同步远程数据
+
+- 状态：已完成
+- 开始时间：2026-12-17 16:47:56 +08:00
+- 结束时间：2026-12-17 16:50:21 +08:00
+- 用户目标：增加配置，使项目每次启动时自动从远程官方 API 同步一次数据到 MySQL。
+- 实际范围：修改 `backend/src/config.ts`、`backend/src/index.ts`、`backend/src/sources/ingest.ts`、`backend/tests/helpers.ts`、`backend/tests/auth-prediction.test.ts`、`backend/.env.example`、`backend/README.md`、`.workbuddy/memory/MEMORY.md`、`.workbuddy/memory/2026-12-17.md` 与本记录；未修改前端业务源码，未记录数据库密码。
+- 变更与原因：新增 `SYNC_ON_START` 配置，默认 `true`；后端开始监听后立即在后台调用一次 `ingest.ingestAll(5)`，同步赛程、已完赛场次资料和阵容到 MySQL，并输出带 `trigger`、状态、耗时和数量的结构化日志。接口不等待同步完成即可返回已有数据。`IngestService` 增加 `syncTask` 合并并发 `ingestAll` 调用，避免启动同步与 `INGEST_ENABLED` 定时任务重叠。
+- 关键执行：重启后端并观察日志，启动日志包含 `syncOnStart: true`，约 48.5 秒后出现 `event: sync, trigger: startup, status: success, matches: 234, details: 5, squad: true, runs: 15`。MySQL 核对 `ingest_runs` 从 7 增至 15，最近批次包含 PL 失败、UCL 234 场成功、5 次 UCL 赛后资料成功和阵容成功；`matches` 仍为 234 场。PL 来源本轮超时并保留 `error` 状态，未补造数据。
+- 验证：`pnpm --dir backend check` 通过（类型检查 + 6 项测试，含启动同步默认值与关闭开关断言）；实际重启后端日志和 MySQL 批次核对通过；`/api/health` 返回 `store: mysql`。`pnpm check` 与 `git -c core.autocrlf=false diff --check` 在收尾时执行。生产构建未运行，原因同前。
+- 剩余问题：启动同步在后台执行，首次启动后需等待约 48 秒才能看到全部数据更新；PL 官方接口仍会超时；MySQL 仍为手动后台进程，非 Windows 服务。
+
+## GPT-20261218-001 · 数据获取与处理链路迭代优化
+
+- 状态：已完成
+- 开始时间：2026-12-18 09:16:23 +08:00
+- 结束时间：2026-12-18 09:24:45 +08:00
+- 用户目标：按正常开发迭代流程优化项目数据来源获取与处理层，降低同步耗时和无效请求，提高失败恢复能力与可观测性。
+- 实际范围：修改 `server/football/pagination.ts`、`backend/src/sources/ingest.ts`、`backend/src/config.ts`、`backend/src/db/repository.ts`、`backend/tests/helpers.ts`、`backend/tests/auth-prediction.test.ts`、`backend/tests/ingest.test.ts`、`backend/scripts/migrate-sqlite.ts`、`backend/.env.example`、`backend/README.md`、`tests/football.test.ts`、`.workbuddy/memory/MEMORY.md`、`.workbuddy/memory/2026-12-18.md` 与本记录；未修改前端业务源码，未抓取网页，未记录数据库凭据。
+- 变更与原因：审计确认启动同步串行拉取英超/欧冠、英超超时约 25 秒会阻塞后续流程；已完赛详情每次重复拉取且旧逻辑取到最早完赛而非最近场次。优化为：共享赛程分页对网络错误、超时、429 和 5xx 最多重试 2 次，单次尝试拆分总超时预算，4xx 不重试，超时错误文案统一；后端并行同步英超与欧冠，最近完赛按开球时间倒序选取，赛后资料最多 2 场并发；新增 `DETAIL_REFRESH_MS`（默认 24 小时）与 `SQUAD_REFRESH_MS`（默认 10 分钟）新鲜期跳过，同步摘要增加 `skippedDetails` 与 `squadSkipped`。另为本地 MySQL `caching_sha2_password` 连接补充 `allowPublicKeyRetrieval`，修复实例重启后驱动取不到公钥导致测试失败的问题。
+- 关键执行：首次优化版启动同步耗时 33.159 秒，补抓最近 5 场新完赛资料（此前详情按旧排序抓取）；再次启动耗时 27.110 秒并跳过 5 场详情；最终在详情和阵容均处于有效期时启动耗时 25.032 秒，日志为 `details: 0, skippedDetails: 5, squad: true, squadSkipped: true, matches: 234`，较原 48.496 秒下降约 48%。首次运行后端测试因 MySQL 重启后 `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` 有 5 项失败，补充本地驱动与测试连接配置后全部通过。
+- 验证：`pnpm --dir backend check` 通过（类型检查 + 7 项测试全部通过，含分页重试与最近完赛排序）；`node --test tests/*.test.ts` 通过（原有 61 项测试全部通过）；实际重启后端三次验证不同新鲜度场景，接口健康检查为 `store: mysql`；收尾时执行 `pnpm check`、Prettier 与 `git -c core.autocrlf=false diff --check`。生产构建 `pnpm build` 未运行，原因同前：删除 `dist/assets` 的授权曾被拒绝，未重试。
+- 剩余问题：英超官方接口本轮仍会超时，当前启动同步仍主要受其约 25 秒预算影响；重试次数与超时预算暂为代码默认值，未单独配置化；阵容新鲜度依赖 FPL 源成功且名单非空；未做浏览器端到端验收。
+
+## GPT-20261218-002 · 英超与欧冠替代数据源调研
+
+- 状态：已完成
+- 开始时间：2026-12-18 09:28:58 +08:00
+- 结束时间：2026-12-18 09:34:29 +08:00
+- 用户目标：调研是否存在更稳定、数据更全面、安全开源且可实际使用的英超和欧冠赛事数据 API，评估其实用性以及能否替换当前使用的官方非公开 JSON 接口。
+- 实际范围：只读调研与外部资料查询；未修改业务源码，仅在 `docs/gpt-call-log.md` 追加并完成本条记录。任务开始时工作区已有上一轮及更早的 `.env.football.example`、`.gitignore`、`package.json`、`server/football/pagination.ts`、`tests/football.test.ts`、`vite.config.ts`、`docs/gpt-call-log.md` 改动和未跟踪的 `backend/`、`docs/backend-development-roadmap.md`，均保留。
+- 变更与原因：按规范新开并完成调用记录；调研公开文档、授权条款、免费额度、英超/欧冠覆盖范围、比赛字段完整度、接入成本与替换风险。
+- 关键执行：查阅 football-data.org 官方覆盖/定价/注册条款，确认免费档含英超与欧冠但 12 项赛事、10 次/分钟、比分延迟且不含阵容/事件/统计，Deep Data €29/月加统计附加包 €15/月；查阅 API-Football 官方定价、条款与 2026/27 欧冠说明，确认英超 id=39、欧冠 id=2（含资格赛球队），全端点全套餐可用，但免费档仅 Year-4 至 Year-2 赛季（当前为 2022–2024），当前赛季需 Pro $16/月（7,500 次/天），条款禁止转售数据且不提供第三方权利授权；查阅 Sportmonks 官方页，确认 Starter €29/月可选 5 个联赛、全功能含阵容/事件/统计/xG，欧冠覆盖资格赛至决赛，免费档仅丹麦超与苏超、付费含 14 天试用；查阅 TheSportsDB 官方文档与定价并实测免费 key `123` 的 `eventsseason`，2026-27 英超与欧冠均只返回 15 场，无法获取完整赛季；查阅 OpenLigaDB 的 ODbL 1.0 许可与使用条款，确认其英超/欧冠由志愿者录入、可商用需署名，但仅基础赛程/比分/进球且不保证准确与时效；查阅 StatsBomb Open Data、OpenFootball/football.json，确认二者为历史静态/精选数据（英超仅 2 个历史赛季、欧冠 18 个历史赛季，或仅英超历史与静态赛程），不能作为当前赛季实时主源。
+- 验证：实测评测 TheSportsDB 当前赛季免费返回 15 场（英超、欧冠各 15 场），确认不可用于完整赛程；当前网络访问 OpenLigaDB 接口与部分 GitHub raw 失败，相关内容以官方许可/条款页和检索结果为准；football-data.org、API-Football、Sportmonks 需要注册/Key，未实际调用验证；未运行业务测试（仅调研）。结论：不存在同时满足“开源免费、当前赛季完整、含详细统计/事件且稳定”的英超+欧冠 API；可落地替换候选为 API-Football Pro（性价比与完整度）、football-data.org（免费赛程或付费深度）、Sportmonks（含 xG 的高完整度），开源方案仅能作基础赛程/历史分析补充。
+- 剩余问题：候选商业 API 需注册后实测当前赛季英超 380 场、欧冠含资格赛的完整度与字段质量；替换会改变比赛 ID，需设计 ID 映射或迁移已有预测；替代源不提供官方中文队名且 xG 支持情况不同；商业化或公开部署前需按各 API 条款确认数据再分发与第三方权利授权。
+
+## GPT-20261222-001 · 重新分析 Arsenal MATCHDAY 项目
+
+- 状态：已完成
+- 开始时间：2026-12-22 09:40:31 +08:00
+- 结束时间：2026-12-22 09:43:30 +08:00
+- 用户目标：复查当前项目的功能完成度、数据链路、启动方式及风险。
+- 实际范围：只读检查 README、Vite 与启动配置、前端路由和本地预测、赛程缓存及分页、后端入库和查询、走势算法及测试；重点核查 useFootballMatches.refresh、createFootballService.getFeed、buildFeed、buildDetails、IngestService.ingestAll、buildMatchTrend。仅更新本条记录，未修改业务文件，保留工作区已有改动。
+- 发现：当前开发配置转发至 MySQL 后端，页面手动同步仅读数据库快照；正式同步由后端启动、定时或管理员接口触发。旧生产入口仍使用直接请求官方接口的服务。MySQL 详情取已入库数据，现有自动同步默认选最近 5 场完赛补资料，历史覆盖和分别标注来源状态仍需完善。预测页面使用浏览器本地存储。五项综合走势依赖逐段官方字段和射门对账。
+- 验证：node --test tests/*.test.ts 通过（61/61）；pnpm build、pnpm lint、pnpm --dir backend typecheck 通过。pnpm backend:test 通过 6/7，HTTP 测试使用固定日期场次和系统时钟，写预测时因已开赛返回 409，测试预期 201。读取现有本地 MySQL 服务的健康与赛程接口均为 HTTP 200，赛季 2026 含英超 380 场和欧冠 234 场，两源为 success。抽查阿森纳最近 4 场已完赛详情，2 场同时有统计和事件，4 场均无五分钟完整指标。
+- 剩余：未触发新的官方同步、未核验上游实时可用性、未做浏览器交互和首屏耗时实测。
+
+## GPT-20261222-002 · 统一赛事读取与刷新反馈
+
+- 状态：已完成
+- 开始时间：2026-12-22 09:48:00 +08:00
+- 结束时间：2026-12-22 09:54:23 +08:00
+- 用户目标：落实第一轮项目优化，统一生产与开发的数据读取方式，明确同步反馈，修复固定日期造成的测试失败。
+- 实际范围：修改 server/start.ts、server/backendProxy.ts、src/composables/useFootballMatches.ts、MatchdayWorkspace.vue、FixtureSyncStatus.vue、FixtureSyncOverlay.vue、backend/tests/api.test.ts、README.md、backend/README.md、.env.football.example；增加已忽略的根目录 .env.local，沿用现有本机 MySQL 后端地址，保留工作区既有改动。
+- 变更与原因：生产服务识别与 Vite 相同的后端代理配置。createBackendProxy 传递方法、请求体、查询参数和状态，连接失败返回 JSON。refresh 记录页面成功读取时间，失败时保留已有赛程。状态栏分别显示两项官方同步时间和页面读取时间，保留遮罩反馈。HTTP 测试时钟固定在样例开球前一分钟。
+- 验证：node --test tests/*.test.ts 通过（61/61）；pnpm backend:check 通过（类型检查与 7/7）；pnpm build、pnpm lint、修改文件的 Prettier 检查通过。开发 4444、生产 4446 与后端 4450 返回相同 614 场赛程；生产页面路由和 API 404 正常。用本地临时服务确认 POST、查询参数、请求体、授权头与状态透传，并验证连接失败返回 JSON 502。内置浏览器实测窄屏的两项官方同步时间可见，点击后出现刷新遮罩、页面读取时间推进且官方同步时间保持原值。
+- 剩余：本轮未增加已完赛资料的回填覆盖，也未触发新的官方同步。后端目录在开始前已处于未跟踪状态。
+
+## GPT-20261222-003 · 补全 MySQL 字段注释
+
+- 状态：已完成
+- 开始时间：2026-12-22 10:02:28 +08:00
+- 结束时间：2026-12-22 10:05:08 +08:00
+- 用户目标：给项目数据库当前全部表字段添加含义注释，并更新建表定义。
+- 实际范围：在本机 MySQL 8.4.9 的 matchday 库执行字段注释迁移；更新 backend/src/db/schema.ts 的 MYSQL_SCHEMA_STATEMENTS、backend/sql/001_init.mysql.sql、backend/README.md，新增 backend/sql/002_column_comments.mysql.sql。保留开始前的修改。
+- 变更与原因：依据仓储映射、业务类型和采集逻辑，为 12 张表的 61 个字段补充中文含义。迁移使用 ALTER TABLE MODIFY COLUMN 与 ALGORITHM=INPLACE、LOCK=NONE。
+- 验证：脚本首次因建表 SQL 和 TypeScript 字符串缩进不同触发文本断言，统一比较方式后通过重测，此前未操作数据库。隔离库先验证建表与旧结构迁移后的定义和注释完全一致，样例数据保留。正式执行后对照 INFORMATION_SCHEMA.COLUMNS 与 SHOW CREATE TABLE，61 个注释全部生效，剔除注释后的定义一致，各表记录数一致。本地后端健康接口返回 HTTP 200，pnpm backend:check 通过（类型检查、7/7 测试），目标文件的 Prettier 检查通过。
+- 剩余问题：无。
+
+## GPT-20261222-004 · 运行 MATCHDAY 后端
+
+- 状态：已完成
+- 开始时间：2026-12-22 10:09:23 +08:00
+- 结束时间：2026-12-22 10:09:46 +08:00
+- 用户目标：确保 MySQL 后端运行并验证接口可用。
+- 实际范围：核对 package.json、backend/package.json 的启动入口，读取本机后端健康与赛程接口；未修改业务文件。
+- 执行结果：确认 127.0.0.1:4450 已有正常运行的本项目后端，保留现有进程。
+- 验证：使用 Node fetch 请求 /api/health 与 /api/football/matches，均返回 HTTP 200；存储为 MySQL，英超 380 场、欧冠 234 场，两项来源状态均为 success。
+- 剩余问题：无。
+
+## GPT-20261222-005 · 补充前后端运行说明
+
+- 状态：已完成
+- 开始时间：2026-12-22 10:11:41 +08:00
+- 结束时间：2026-12-22 10:12:45 +08:00
+- 用户目标：在根目录 README 汇总前后端运行命令。
+- 实际范围：修改 README.md 的前后端运行与常用命令章节，更新本记录；未修改业务文件。
+- 变更与原因：集中记录依赖安装、MySQL 与代理配置、双终端启动顺序、开发和生产启动命令及访问地址，移除旧模板错误的 5173 端口说明。
+- 验证：核对 package.json、backend/package.json、vite.config.ts、server/start.ts 和后端端口配置；本机开发页 4444、生产页 4446 和 4450 后端健康检查均返回 HTTP 200；README Prettier 和 git diff --check 通过。使用现有进程验证。
+- 剩余问题：无。
+
+## GPT-20261222-006 · 补充后端 TypeScript 注释
+
+- 状态：已完成
+- 开始时间：2026-12-22 10:16:25 +08:00
+- 结束时间：2026-12-22 10:19:23 +08:00
+- 用户目标：参考现有配置和项目注释规范，补充后端方法头部及关键逻辑的中文注释。
+- 实际范围：backend/src 下的 config.ts、index.ts、observability.ts、api/router.ts、api/server.ts、db/repository.ts、services/auth.ts、services/prediction.ts、services/analytics.ts、sources/ingest.ts、utils/content.ts、utils/http.ts、utils/id.ts，以及 backend/scripts/seed.ts、backend/scripts/migrate-sqlite.ts。
+- 变更与原因：沿用 docs/gpt-rules.md 的两行头部格式，在 125 个方法或具名函数及独立回调处标注注释日期、调用编号、职责和处理逻辑；在请求校验、预测审计、采集回退、数据库连接清理和旧数据库迁移等关键步骤上方补充原因。未修改业务逻辑、SQL 定义或运行配置。
+- 验证：逐文件去掉本次新增注释后与写入前的内容完全一致。pnpm backend:check 通过（类型检查和 7/7 测试）；后端源码及脚本的 Prettier、ESLint 检查通过；git diff --check 通过。
+- 剩余问题：无。
+
+## GPT-20261222-007 · 分析后端目录与代码组织
+
+- 状态：已完成
+- 开始时间：2026-12-22 10:23:12 +08:00
+- 结束时间：2026-12-22 10:24:05 +08:00
+- 用户目标：梳理当前后端目录、主要调用链与代码组织，指出现有优势和维护风险。
+- 实际范围：走读 backend/package.json、tsconfig.json、src/index.ts、api 路由与 HTTP 服务、services、db 仓储与 SQL、sources/ingest.ts、tests；核对根目录 src/data、server 及 Vite 代理入口的依赖边界。未修改业务文件。
+- 结论：当前为原生 Node HTTP、TypeScript 与 MySQL 的分层单体。路由、服务、仓储和采集已有职责分工，但业务路由与赛事响应组装集中在同一文件，仓储集中多类 SQL；预测写入和审计未放入同一事务；详情重复加载当前赛季和历史集合，且将当前来源状态复制到四个赛季。后端在运行时引用仓库根目录领域逻辑和采集适配器，不能脱离这些依赖独立部署。当前初始化与手工 SQL 迁移需保持一致。
+- 验证：pnpm backend:check 通过后端类型检查及隔离 MySQL 库中的 7 项测试。风险来自代码走读，未做故障注入、并发复现、性能压测或外部数据源调用。
+- 剩余问题：此次为分析任务，报告中的潜在改进未实施。
+
+## GPT-20261222-008 · 实现 MATCHDAY 账号登录
+
+- 状态：已完成
+- 开始时间：2026-12-22 10:27:27 +08:00
+- 结束时间：2026-12-22 10:37:20 +08:00
+- 用户目标：制作与赛事工作台风格一致的登录页面，接入现有 MySQL 账号与会话服务。
+- 实际范围：更新 src/views/login/index.vue、src/components/auth/LoginForm.vue、MatchdayWorkspace.vue、AppHeader.vue、useLogin.ts、src/api/modules/user.ts、src/utils/request.ts 与 route.ts、src/services/session.ts、路由与账号类型、Vite 配置、生成的组件声明和 README。沿用后端已有注册、登录、会话查询和退出接口。
+- 变更与原因：替换原有蓝紫管理模板，使用现有球场图片、阿森纳队徽和红白液态玻璃界面，复用工作台主题。由同一个 USE_MATCHDAY_BACKEND 开关选择邮箱认证与 MySQL 后端；本机库无账号，提供基于现有接口的普通账号注册。登录后支持内部回跳、会话恢复和撤销，游客仍可浏览赛程。
+- 关键执行：在隔离库准备测试账号并通过浏览器完成错误密码、成功登录、返回工作台、刷新恢复会话和退出。首次成功响应后恰遇并行构建替换旧资源，刷新后完整流程通过；随后将导航加载失败和认证失败分开提示，保留已确认的会话。隔离库已清理。
+- 验证：pnpm build、pnpm lint、61 项现有前端测试、pnpm backend:check（7 项测试及类型检查）、git diff --check 通过。隔离环境验证注册 API 返回 201，登录、会话查询与退出均返回 200，错误密码返回 401 且显示中文错误。生产版 4446 登录页与注册表单已在浏览器确认；未向项目实际库写入测试账号。
+- 剩余：公共赛事页的个人预测仍保存在本机浏览器，账号接入不涉及预测数据迁移。
+
+## GPT-20261222-009 · 为赛事工作台配置登录权限
+
+- 状态：已完成
+- 开始时间：2026-12-22 10:40:08 +08:00
+- 结束时间：2026-12-22 10:45:38 +08:00
+- 用户目标：配置登录权限，未登录无法进入项目主页面。
+- 实际范围：更新赛事路由与会话校验（src/router、src/services/session.ts、src/stores/modules/user.ts），为赛程、阵容和比赛详情请求附加会话令牌，调整登录页和工作台账号入口；更新 backend/src/api/router.ts、backend/tests/api.test.ts 及前后端 README。
+- 变更与原因：赛事总览、阵容和比赛详情在加载前验证会话，未登录或会话失效时跳转登录并保存原路径和参数。MySQL 后端的三个赛事读取接口及相关分析接口统一要求有效会话；保留公开健康检查、注册和登录入口。
+- 验证：pnpm build、pnpm lint、pnpm backend:check（7 项测试与类型检查）、git diff --check 通过。后端测试覆盖六个匿名接口返回 401、授权后赛程和详情返回 200、退出后已撤销令牌返回 401。浏览器验证正式本机首页匿名跳转、隔离账号登录后返回含查询参数的阵容链接、退出后打开比赛详情仍跳转登录；隔离数据库已清理。隔离库未预填阵容，授权请求正确返回 404。
+- 范围说明：原有演示模式仍保留前端登录门槛，直接接口的会话校验由当前配置的 MySQL 后端执行。
+
+## GPT-20261222-010 · 排查登录后工作台跳转失败
+
+- 状态：已完成
+- 开始时间：2026-12-22 10:48:07 +08:00
+- 结束时间：2026-12-22 10:50:57 +08:00
+- 用户目标：排查截图中已登录但未能打开工作台的问题。
+- 实际范围：检查本机 4446 页面的构建版本、登录跳转和当前浏览器的页面状态；修改 src/composables/useLogin.ts 的目标地址与登录后跳转、src/components/auth/LoginForm.vue 的账号页入口。
+- 原因与修复：已有标签页仍引用上一次生产构建的脚本，旧资源已返回 404。浏览器内路由使用旧页面继续加载工作台时停留在登录页。改用目标地址的完整文档导航，复用现有站内回跳规则，保留本机登录会话。
+- 验证：旧页面脚本返回 404，新入口资源与后端健康检查返回 200；pnpm build、改动文件的 ESLint、Prettier、git diff --check 通过。已在用户原标签页刷新、点击进入工作台，现有会话恢复成功并显示赛程来源和读取时间。
+- 剩余问题：无。
+
+## GPT-20261222-011 · 账号资料与密码设置
+
+- 状态：已完成
+- 开始时间：2026-12-22 10:53:32 +08:00
+- 结束时间：2026-12-22 11:05:50 +08:00
+- 用户目标：提供可选头像、昵称、阿森纳关注日期、年龄、性别、最喜欢的球员和密码设置。
+- 实际范围：新增受保护的 /account 个人设置页和共享资料类型，接入工作台及登录账号页入口；更新后台头像默认值与账号资料调用；在后端新增 user_profiles 表、迁移 SQL、个人资料读写及改密接口，并扩充隔离库测试。更新 README 与本记录。
+- 变更与原因：使用 ui-ux-pro-max 的表单、响应式与可访问性建议，沿用现有红白主题与日夜模式。资料可以留空或清除，默认头像采用阿森纳队徽；照片在浏览器压缩为 JPEG。改密通过验证当前密码、条件写入新摘要及撤销旧会话完成。现有账号昵称在首次保存资料前沿用注册值。
+- 验证：pnpm build、pnpm lint、pnpm backend:check（7 项）、61 项既有前端测试及 git diff --check 通过。首次 ESLint 检查缺少新增浏览器类型声明，局部补充声明后重测通过。后端测试验证空昵称注册、无会话拒绝、资料写入与清空、头像类型和无效日期校验、错误当前密码、改密后旧密码和两个旧会话失效及新密码可登录。隔离浏览器验证上传照片、保存、刷新读取及恢复队徽，隔离库已清理。本机项目库已创建带 7 个字段注释的资料表，schema_version 为 2；在现有标签页确认个人设置和默认队徽可见，未写入用户个人资料。
+- 剩余问题：无。
+
+## GPT-20261222-012 · 个人设置日期选择器主题
+
+- 状态：已完成
+- 开始时间：2026-12-22 11:08:03 +08:00
+- 结束时间：2026-12-23 15:15:02 +08:00
+- 用户目标：让个人设置中的阿森纳入坑日期选择器沿用页面色调。
+- 实际范围：src/views/profile/AccountSettings.vue、生成的 src/types/components.d.ts。按 ui-ux-pro-max 的表单建议使用项目现有 Naive UI 日期面板，按个人设置页浅色和深色变量设置日期面板、输入框和选中状态。
+- 行为：保留日期选填、清空和 YYYY-MM-DD 保存格式，禁用早于 1000-01-01 或晚于北京时间今天的日期。增加月份及年份快速选择，按周一开始排列。
+- 验证：隔离浏览器观察日间和深色面板，点击当前日期后输入框正确展示、清除后为空。通过浏览器发现组件将 1 解释为周二，已根据组件实现修正为 0；快捷按钮文案调整为今天。最终 pnpm build、目标文件 ESLint、Prettier、git diff --check 通过。原本 MySQL 与服务未运行，恢复本机 MySQL、后端和生产页面后验证 4446 与 4450 的健康请求均返回 200。隔离测试库已清理，未保存用户的个人资料。
+- 剩余问题：未提交实际账号的日期。
+
+## GPT-20261223-001 · 换人时间线显示球员中文名
+
+- 状态：已完成
+- 开始时间：2026-12-23 15:42:49 +08:00
+- 结束时间：2026-12-23 15:46:12 +08:00
+- 用户目标：在比赛换人时间线上、下场名字后用括号补充中文名。
+- 实际范围：新增 src/data/playerTranslations.ts 的本地译名表和 formatSubstitutionPlayer 格式化方法，在 src/components/match-details/MatchEventsPanel.vue 的两行换人记录中使用。
+- 行为：保留原始名称，找到译名时追加全角括号；已有中文名、未收录译名、球员缺失分别保持当前显示语义。没有修改官方接口、数据库内容或进球助攻展示。
+- 验证：本地 MySQL 只读验证截图对应的比赛 pl-2645346，9 条换人记录的 18 个姓名均可显示括号中文译名；检查变音符号、未匹配名称和缺失球员。pnpm build、目标文件 ESLint 和 git diff --check 通过。未做浏览器交互复测。
+
+## GPT-20261223-002 · 修复比赛详情预测卡片间距
+
+- 状态：已完成
+- 开始时间：2026-12-23 16:11:57 +08:00
+- 结束时间：2026-12-23 16:15:57 +08:00
+- 用户目标：修复截图中「我的预测」卡片内容贴边与间距异常。
+- 实际范围：src/components/match-details/match-details.css 的 .detail-prediction 及窄屏规则。原卡片横向内边距为零，加上玻璃边框后文字与按钮贴边。调整四边内边距、文字间隔和换行，窄屏下按钮移至文字下方并填满内容区。
+- 行为：修改比赛详情预测卡片样式。预测内容、复盘按钮操作、后台及数据接口沿用原有实现。
+- 验证：目标 CSS 的 Prettier 检查、pnpm.cmd build、git diff --check 通过。使用构建后的 CSS 在隔离预览中检查桌面和 390px 窄屏，确认内容两侧留白及按钮排布。
+- 剩余问题：隔离测试服务退出并清理数据库后，登录返回账号服务暂时不可用，实际登录态的比赛详情未完成浏览器复测。
+
+## GPT-20261223-003 · 比赛详情展示两队未来赛程
+
+- 状态：已完成
+- 开始时间：2026-12-23 16:43:31 +08:00
+- 结束时间：2026-12-23 16:48:04 +08:00
+- 用户目标：在比赛详情的两队近期战绩下方展示未来三场比赛信息。
+- 实际范围：src/data/matchDetails.ts 的 upcomingTeamMatches，src/components/match-details/MatchDetailsWorkspace.vue 的 upcoming，新增 TeamUpcomingFixtures.vue，调整同目录 match-details.css，并补充 tests/matchDetails.test.ts 的定向验证。
+- 变更与原因：复用当前赛季英超和欧冠赛程，按开球时间为双方各显示最多三场本场之后的未开赛比赛。仅纳入开球时间已确认且状态有效的记录；列表显示北京时间、赛事、主客队及队徽。
+- 验证：pnpm.cmd test:details 的 8 项测试、pnpm.cmd build、目标文件 ESLint 和 Prettier 检查通过。浏览器用隔离样例渲染实际 Vue 组件，确认桌面双列与 390px 窄屏纵排。git diff --check 通过。
+- 剩余问题：浏览器验证使用本地样例，未以登录态连接官方赛程做端到端复测。
+
+## GPT-20261223-004 · 预测弹窗接入赛前盘口
+
+- 状态：已完成接入；真实报价待配置
+- 开始时间：2026-12-23 16:57:24 +08:00
+- 结束时间：2026-12-23 17:06:32 +08:00
+- 用户目标：核查官方盘口 API 并在比分预测弹窗中展示可用数据。
+- 实际范围：PredictionDialog.vue 与 MatchOddsPanel.vue 的 markets 和盘口请求监听器，src/data/matchOdds.ts 契约，server/football/odds.ts 的 createMatchOddsService/getOdds 及报价匹配逻辑，赛程适配器与 Team 英文名字段，独立 Node/Vite 与账号后端的盘口接口，环境变量示例、接口文档和定向测试。
+- 变更与原因：英超和 UEFA 官方赛程 JSON 的实际字段未见盘口。按 The Odds API V4 供应商文档接入欧洲区胜平负、让球与总进球大小，显示同一报价方的十进制赔率与北京时间。展开时独立加载，按赛事、主客身份和开球时间唯一匹配。盘口不可用时可照常预测。
+- 验证：node --test tests/matchOdds.test.ts tests/matchDetails.test.ts tests/football.test.ts tests/matchday.test.ts 共 38 项通过；后端 TypeScript 检查和隔离 MySQL 的 HTTP 测试通过，覆盖未登录拒绝及登录后缺少配置。pnpm.cmd build、目标文件 Prettier、ESLint 和 git diff --check 通过。浏览器在本地样例核对报价、缺失市场、北京时间和保存反馈。
+- 剩余问题：当前未配置供应商密钥，真实英超与欧冠逐场报价仍需联调确认。让球和大小球覆盖随报价方与具体场次变化。
+
+## GPT-20261223-005 · 配置盘口来源并重启后端
+
+- 状态：已完成
+- 开始时间：2026-12-23 17:15:05 +08:00
+- 结束时间：2026-12-23 17:20:32 +08:00
+- 用户目标：配置盘口 API 密钥，重启账号后端并实测数据源。
+- 实际范围：backend/.env.local 的服务端盘口配置、4450 端口后端进程、前端代理健康接口和 createMatchOddsService。未修改业务文件。
+- 变更与原因：先准备本地配置项并重启，收到用户提供的供应商密钥后写入本地环境文件，再按原生产模式重启后端。该文件由 Git 忽略。
+- 关键执行：未配置时供应商返回缺少密钥。配置后英超请求返回 HTTP 200，欧冠首次请求超时，单独重试后返回 HTTP 200。
+- 验证：后端和前端代理健康检查通过。隔离 HTTP 测试确认鉴权和未配置时的响应。用当前 MySQL 赛程和实际盘口服务匹配到水晶宫对阿森纳、贝蒂斯对阿森纳，两场均返回 Pinnacle 的胜平负、让球和总进球大小报价。
+- 剩余问题：实时源通过服务层验证，本次未用实际账号登录弹窗复测。两次成功报价请求合计消耗 6 个额度，供应商最后返回剩余 494。
+
+## GPT-20261224-001 · 比赛详情首发与替补阵容
+
+- 状态：已完成
+- 开始时间：2026-12-24 09:02:02 +08:00
+- 结束时间：2026-12-24 09:15:59 +08:00
+- 用户目标：展示当场双方首发阵型与替补席。
+- 实际范围：src/components/match-details/MatchDetailsWorkspace.vue、MatchLineupPanel.vue 的 eligible 和加载监听器、MatchTeamLineup.vue 的 formation、src/data/matchLineup.ts 契约、server/football/lineups.ts 适配与缓存、独立服务中间件及账号后端阵容路由、官方数据文档及定向测试。
+- 变更与原因：从英超官方逐排首发及 UEFA 官方坐标生成阵型，板块置于比分下方，替补列在各队球场下方。站位缺失时展示已取得的名单，阵容独立加载；临近开球两小时内可请求官方名单。
+- 验证：真实英超 pl-2645346 与欧冠 ucl-2049653 均从官方取得双方各 11 名首发、4-2-3-1 阵型及替补席，替补分别为 9/9 与 11/12。用真实欧冠数据隔离预览桌面与 390px；17 项阵容、详情与赛况测试、隔离后端 HTTP 测试、前端构建、后端类型检查和目标 ESLint 通过。重启 4450 后端后健康接口可用，4446 代理的新阵容路由返回未登录 401。git diff --check 通过。
+- 剩余问题：浏览器验证使用隔离预览，实际账号登录后详情未端到端复测。
+
+## GPT-20261224-002 · 比赛详情卡片折叠
+
+- 状态：已完成
+- 开始时间：2026-12-24 09:22:54 +08:00
+- 结束时间：2026-12-24 09:28:11 +08:00
+- 用户目标：将比赛详情的信息卡片改成可折叠样式。
+- 实际范围：src/components/match-details/MatchDetailDisclosure.vue，及 MatchLineupPanel、MatchTrendPanel、MatchFacts、MatchEventsPanel、MatchStatisticsPanel、HeadToHead、TeamRecentForm、TeamUpcomingFixtures 和 match-details.css。
+- 变更与原因：使用原生 details/summary。八类信息卡片默认收起、各自展开，保留顶部比分和赛前预测入口；更新按钮移入各自内容区域。加入箭头和淡入过渡，遵循减少动态效果设置。数据请求和现有事件处理不变。
+- 验证：pnpm.cmd build、22 项详细数据回归测试、目标 ESLint、Prettier 与 git diff --check 通过。本地隔离预览确认默认折叠、鼠标展开阵容、Enter 展开赛况、空格收起阵容时赛况保持展开，以及更新赛况后保持展开。现有前端比赛详情入口返回 HTTP 200。
+- 剩余问题：浏览器验证使用隔离预览，实际登录账号及移动端未复测。
+
+## GPT-20261224-003 · 比赛详情卡片默认展开
+
+- 状态：已完成
+- 开始时间：2026-12-24 09:37:18 +08:00
+- 结束时间：2026-12-24 09:38:17 +08:00
+- 用户目标：比赛详情的折叠面板默认展开。
+- 实际范围：src/components/match-details/MatchDetailDisclosure.vue 的原生 details。
+- 变更与原因：添加静态 open 属性，应用到复用该组件的全部比赛详情卡片，保留原生点击和键盘切换能力。
+- 验证：Vue 模板编译确认包含 open 属性；目标 Prettier 检查、pnpm.cmd build 和 git diff --check 通过。
+- 剩余问题：本次未在浏览器内复测。
+
+## GPT-20261224-004 · 近期赛程卡片镭射悬停
+
+- 状态：已完成
+- 开始时间：2026-12-24 09:49:11 +08:00
+- 结束时间：2026-12-24 09:53:36 +08:00
+- 用户目标：赛程卡片悬停时轻微放大并沿边框显示流动的炫彩镭射光。
+- 实际范围：src/components/matchday/MatchFixtureCard.vue 的悬停与键盘焦点样式，及 src/components/matchday/MatchList.vue 的近期赛程标记与滚动容器留白。
+- 变更与原因：仅在支持精准悬停的设备上放大当前近期赛程卡片至 1.018 倍，用渐变和遮罩绘制圆角镭射描边，日间和深色模式使用对应配色。移开后停止动画，减少动态效果模式显示静态描边，详情入口仍可点击。
+- 验证：pnpm.cmd build、目标 Prettier、ESLint、9 项赛事回归测试和 git diff --check 通过。隔离浏览器预览核对日间、深色悬停、1.018 倍缩放、移出停止动画及点击详情回调。
+- 剩余问题：未在实际登录页面或启用减少动态效果的浏览器设置下复测。

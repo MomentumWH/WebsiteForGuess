@@ -9,10 +9,23 @@ import { footballPlugin } from './server/football/plugin'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const useBackend = env.USE_MATCHDAY_BACKEND === 'true'
+  const backendTarget = env.BACKEND_PROXY_TARGET || 'http://127.0.0.1:4450'
+  const apiProxy = useBackend
+    ? {
+        target: backendTarget,
+        changeOrigin: true,
+      }
+    : {
+        target: env.API_PROXY_TARGET || 'http://localhost:8080',
+        changeOrigin: true,
+        rewrite: (path: string) => path.replace(/^\/api/, ''),
+      }
   return {
+    define: { 'import.meta.env.VITE_MATCHDAY_AUTH': JSON.stringify(useBackend) },
     plugins: [
       vue(),
-      footballPlugin(env),
+      ...(useBackend ? [] : [footballPlugin(env)]),
       AutoImport({
         imports: ['vue', 'vue-router', 'pinia', '@vueuse/core'],
         dts: 'src/types/auto-imports.d.ts',
@@ -59,13 +72,14 @@ export default defineConfig(({ mode }) => {
       watch: {
         ignored: ['**/.pnpm-store/**', '**/.idea/**', '**/.cache/**'],
       },
-      // 后端联调时代理 /api 到后端服务
+      // 后端模式下原样转发 /api，否则沿用原有后端联调代理。
       proxy: {
-        '/api': {
-          target: env.API_PROXY_TARGET || 'http://localhost:8080',
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ''),
-        },
+        '/api': apiProxy,
+      },
+    },
+    preview: {
+      proxy: {
+        '/api': apiProxy,
       },
     },
     build: {

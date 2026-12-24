@@ -11,6 +11,7 @@ import {
   type Prediction,
 } from '@/data/matches'
 import AppIcon from './AppIcon.vue'
+import MatchOddsPanel from './MatchOddsPanel.vue'
 import TeamBadge from './TeamBadge.vue'
 const props = defineProps<{ match: Match; prediction?: Prediction; now: number; error: string }>()
 const emit = defineEmits<{ save: [value: Omit<Prediction, 'savedAt'>]; close: []; remove: [] }>()
@@ -130,6 +131,7 @@ function submit() {
           ><small>客场</small>
         </div>
       </div>
+      <MatchOddsPanel v-if="!locked" :match-id="match.id" :kickoff="match.kickoff" />
       <div v-if="match.actual" class="actual-result">
         <span>实际赛果 · 常规时间</span
         ><strong>{{ match.actual[0] }} : {{ match.actual[1] }}</strong

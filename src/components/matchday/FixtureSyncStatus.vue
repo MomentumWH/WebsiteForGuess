@@ -3,7 +3,12 @@ import { computed, nextTick, onUnmounted, shallowRef, useTemplateRef, watch } fr
 import type { FootballSource } from '@/data/football'
 import AppIcon from './AppIcon.vue'
 import FixtureSyncOverlay from './FixtureSyncOverlay.vue'
-const props = defineProps<{ sources: FootballSource[]; loading: boolean; error: string }>()
+const props = defineProps<{
+  sources: FootballSource[]
+  loading: boolean
+  error: string
+  readAt: string | null
+}>()
 const emit = defineEmits<{ refresh: [] }>()
 type Feedback = 'idle' | 'loading' | 'success' | 'warning' | 'error'
 const feedback = shallowRef<Feedback>('idle')
@@ -11,34 +16,34 @@ const syncButton = useTemplateRef<HTMLElement>('syncButton')
 // 注释修改时间：2026-10-22
 // 用途与逻辑：合并同步忙碌状态，外部请求或手动反馈仍在加载时均视为忙碌。
 const busy = computed(() => props.loading || feedback.value === 'loading')
-// 注释修改时间：2026-10-22
-// 用途与逻辑：生成同步按钮文案，按忙碌、成功、部分更新或错误状态依次选择提示。
+// 修改时间：2026-12-22；调用记录：GPT-20261222-002
+// 用途与逻辑：按读取状态显示刷新、完成、来源异常或重试文案。
 const buttonLabel = computed(() => {
   // 忙碌状态优先于历史反馈，避免请求过程中出现可再次同步的提示。
-  if (busy.value) return '正在同步'
-  if (feedback.value === 'success') return '同步完成'
-  if (feedback.value === 'warning') return '部分已更新'
-  if (feedback.value === 'error') return '重新同步'
-  return '同步赛程'
+  if (busy.value) return '正在读取'
+  if (feedback.value === 'success') return '读取完成'
+  if (feedback.value === 'warning') return '查看来源状态'
+  if (feedback.value === 'error') return '重新读取'
+  return '刷新赛程'
 })
-// 注释修改时间：2026-10-22
-// 用途与逻辑：生成同步反馈标题，将加载、成功和部分更新状态映射为对应说明。
+// 修改时间：2026-12-22；调用记录：GPT-20261222-002
+// 用途与逻辑：分别提示赛程读取结果和数据来源状态。
 const feedbackTitle = computed(() => {
   // 根据手动同步阶段选择标题，未完成状态统一使用默认说明。
-  if (feedback.value === 'loading') return '正在更新英超与欧冠赛程'
-  if (feedback.value === 'success') return '赛程与赛果已同步'
-  if (feedback.value === 'warning') return '部分赛事暂时无法更新'
-  return '本次同步未完成'
+  if (feedback.value === 'loading') return '正在读取英超与欧冠赛程'
+  if (feedback.value === 'success') return '赛程与赛果已读取'
+  if (feedback.value === 'warning') return '已读取赛程，来源状态需留意'
+  return '本次未能读取赛程'
 })
-// 注释修改时间：2026-10-22
-// 用途与逻辑：生成同步反馈描述，按同步结果与已有来源时间区分完成、保留数据或缺失。
+// 修改时间：2026-12-22；调用记录：GPT-20261222-002
+// 用途与逻辑：说明数据由赛事服务返回，并按读取结果和来源时间提示缓存或缺失。
 const feedbackDescription = computed(() => {
   // 加载与成功直接反馈，其余情况根据已有时间区分缓存与数据缺失。
-  if (feedback.value === 'loading') return '正在核对英超、欧冠的赛程与赛果，请稍候。'
-  if (feedback.value === 'success') return '已核对英超与欧冠数据，可以继续记录你的预测。'
+  if (feedback.value === 'loading') return '正在向赛事服务请求当前可用的赛程与赛果。'
+  if (feedback.value === 'success') return '各联赛最近一次官方同步时间见页面上的来源状态。'
   return props.sources.some((source) => source.updatedAt)
-    ? '已保留可用的赛事数据，稍后会自动重试。'
-    : '暂时无法获取官方数据，请稍后重试。'
+    ? '页面继续显示可用的赛事数据。'
+    : '暂时没有可用的赛事数据，请稍后重试。'
 })
 let startedAt = 0
 let feedbackTimer: number | undefined
@@ -99,10 +104,9 @@ watch(
 // 注释修改时间：2026-10-22
 // 用途与逻辑：卸载时取消反馈定时器，防止组件销毁后仍更新提示状态。
 onUnmounted(() => window.clearTimeout(feedbackTimer))
-// 注释修改时间：2026-10-22
-// 用途与逻辑：格式化来源更新时间，按上海时区显示月日时分，缺失时说明尚未同步。
-function updatedLabel(value: string | null) {
-  // 只格式化已存在的来源时间，缺失时保留明确的尚未同步说明。
+// 修改时间：2026-12-22；调用记录：GPT-20261222-002
+// 用途与逻辑：按上海时区格式化官方同步和页面读取时间，缺失时显示对应说明。
+function updatedLabel(value: string | null, fallback: string) {
   return value
     ? new Intl.DateTimeFormat('zh-CN', {
         timeZone: 'Asia/Shanghai',
@@ -110,15 +114,16 @@ function updatedLabel(value: string | null) {
         day: '2-digit',
         hour: '2-digit',
         minute: '2-digit',
+        second: '2-digit',
         hour12: false,
       }).format(new Date(value))
-    : '尚未同步'
+    : fallback
 }
 </script>
 <template>
-  <section class="sync-status" aria-label="赛事数据同步" :aria-busy="busy">
+  <section class="sync-status" aria-label="赛事数据来源与刷新" :aria-busy="busy">
     <div class="sync-sources" role="status" aria-live="polite">
-      <span v-if="!sources.length">{{ loading ? '正在同步官方赛程…' : '等待同步官方赛程' }}</span>
+      <span v-if="!sources.length">{{ loading ? '正在读取赛程…' : '暂无赛事来源状态' }}</span>
       <span
         v-for="source in sources"
         :key="source.league"
@@ -137,10 +142,15 @@ function updatedLabel(value: string | null) {
           >{{ source.league === 'pl' ? '英超' : '欧冠' }}</a
         >
         {{
-          source.state === 'success' ? '已同步' : source.state === 'stale' ? '使用缓存' : '同步失败'
+          source.state === 'success'
+            ? '数据可用'
+            : source.state === 'stale'
+              ? '使用缓存'
+              : '暂无数据'
         }}
-        <small>{{ updatedLabel(source.updatedAt) }}{{ source.updatedAt ? ' 更新' : '' }}</small>
+        <small>官方同步 {{ updatedLabel(source.updatedAt, '暂无记录') }}</small>
       </span>
+      <span class="sync-read-time">页面读取 {{ updatedLabel(readAt, '尚未成功') }}</span>
     </div>
     <button
       ref="syncButton"
@@ -183,7 +193,7 @@ function updatedLabel(value: string | null) {
     </p>
     <p v-for="source in sources.filter((s) => s.message)" :key="source.league" class="sync-message">
       {{ source.league === 'pl' ? '英超' : '欧冠' }}：{{
-        source.state === 'success' ? source.message : '官网暂时无法同步，将自动重试。'
+        source.state === 'success' ? source.message : '赛事来源暂未返回最新数据。'
       }}
     </p>
   </section>
@@ -223,7 +233,9 @@ function updatedLabel(value: string | null) {
   color: inherit;
   text-underline-offset: 3px;
 }
-.sync-source small {
+.sync-source small,
+.sync-read-time {
+  align-self: center;
   color: var(--md-muted, #929d91);
   font-size: 14px;
 }
@@ -273,10 +285,8 @@ function updatedLabel(value: string | null) {
 }
 @media (max-width: 520px) {
   .sync-sources {
-    gap: 7px 14px;
-  }
-  .sync-source small {
-    display: none;
+    display: grid;
+    gap: 7px;
   }
   .sync-button {
     min-width: 103px;

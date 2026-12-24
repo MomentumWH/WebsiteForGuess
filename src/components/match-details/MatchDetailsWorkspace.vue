@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { Match, Prediction } from '@/data/matches'
 import { isMatchLocked } from '@/data/matches'
-import { seasonText } from '@/data/matchDetails'
+import { seasonText, upcomingTeamMatches } from '@/data/matchDetails'
 import { useMatchDetails } from '@/composables/useMatchDetails'
 import AppIcon from '@/components/matchday/AppIcon.vue'
 import MatchScoreboard from './MatchScoreboard.vue'
@@ -10,8 +10,10 @@ import MatchFacts from './MatchFacts.vue'
 import MatchStatisticsPanel from './MatchStatisticsPanel.vue'
 import MatchEventsPanel from './MatchEventsPanel.vue'
 import MatchTrendPanel from './MatchTrendPanel.vue'
+import MatchLineupPanel from './MatchLineupPanel.vue'
 import HeadToHead from './HeadToHead.vue'
 import TeamRecentForm from './TeamRecentForm.vue'
+import TeamUpcomingFixtures from './TeamUpcomingFixtures.vue'
 const props = defineProps<{
   matchId: string
   matches: Match[]
@@ -32,6 +34,13 @@ const { match, details, history, loading, error, refresh } = useMatchDetails(
 const showHistory = computed(
   () => match.value && !['finished', 'cancelled'].includes(match.value.status ?? ''),
 )
+// 创建时间：2026-12-23；调用记录：GPT-20261223-003
+// 用途与逻辑：复用当前赛季赛程，为双方分别提取本场之后尚未开赛的最近三场比赛。
+const upcoming = computed(() => {
+  // 仅在赛前资料区域可见时筛选赛程，避免历史详情执行无关计算。
+  if (!match.value || !showHistory.value) return null
+  return upcomingTeamMatches(match.value, props.matches, props.now)
+})
 // 注释修改时间：2026-10-22
 // 用途与逻辑：汇总数据源异常，从详情来源中过滤未成功的条目，缺失时返回空列表。
 const sourceProblems = computed(
@@ -70,6 +79,12 @@ const scope = computed(() =>
     </div>
     <template v-else>
       <MatchScoreboard :match="match" :now="now" />
+      <MatchLineupPanel
+        v-if="match.status === 'upcoming' || match.status === 'live' || match.status === 'finished'"
+        :key="match.id"
+        :match="match"
+        :now="now"
+      />
       <MatchTrendPanel
         v-if="match.status === 'finished'"
         :key="match.id"
@@ -151,10 +166,14 @@ const scope = computed(() =>
             :loading="loading"
           />
         </div>
+        <div v-if="upcoming" class="detail-forms-grid">
+          <TeamUpcomingFixtures :team="match.home" :matches="upcoming.home" />
+          <TeamUpcomingFixtures :team="match.away" :matches="upcoming.away" />
+        </div>
         <div class="detail-data-note">
           <AppIcon name="info" :size="16" />
           <p>
-            统计范围：英超与欧冠（含资格赛），{{
+            近期战绩统计范围：英超与欧冠（含资格赛），{{
               scope
             }}。只计本场开赛前且已结束的比赛，常规时间比分；其他赛事不计入近期战绩。{{
               details ? '' : '历史同步完成后将补充近四个赛季。'

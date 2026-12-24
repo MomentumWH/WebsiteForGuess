@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { arsenalAvatar } from '@/data/account'
 import { useUserStore } from '@/stores/modules/user'
 
 const userStore = useUserStore()
@@ -11,11 +12,13 @@ const userStore = useUserStore()
     </n-alert>
     <n-card class="welcome-card">
       <n-space align="center">
-        <n-avatar round :size="56" :src="userStore.userInfo?.avatar || undefined">
+        <n-avatar round :size="56" :src="userStore.userInfo?.avatar || arsenalAvatar">
           {{ userStore.userInfo?.nickname?.charAt(0) }}
         </n-avatar>
         <div>
-          <div class="welcome-title">{{ userStore.userInfo?.nickname }}，你好！</div>
+          <div class="welcome-title">
+            {{ userStore.userInfo?.nickname || '阿森纳球迷' }}，你好！
+          </div>
           <div class="welcome-sub">当前角色：{{ userStore.roles.join('、') || '无' }}</div>
         </div>
       </n-space>

@@ -2,12 +2,11 @@ import type { NavigationGuardReturn, RouteLocationNormalized, Router } from 'vue
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 import { appConfig } from '@/config/app'
-import { resetSession, setupSession } from '@/services/session'
+import { resetSession } from '@/services/session'
 import { usePermissionStore } from '@/stores/modules/permission'
 import { useUserStore } from '@/stores/modules/user'
 
 export function createAdminGuard(router: Router) {
-  setupSession(router)
   NProgress.configure({ showSpinner: false })
   router.afterEach(() => NProgress.done())
   router.onError(() => NProgress.done())

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { outcome, type Match, type Prediction } from '@/data/matches'
 import AppIcon from '@/components/matchday/AppIcon.vue'
+import MatchDetailDisclosure from './MatchDetailDisclosure.vue'
 const props = defineProps<{ match: Match; prediction?: Prediction }>()
 defineEmits<{ predict: [match: Match] }>()
 // 注释修改时间：2026-10-22
@@ -25,14 +26,7 @@ const hasExtraTime = computed(
 )
 </script>
 <template>
-  <section class="detail-facts panel">
-    <div class="detail-section-heading">
-      <div>
-        <span class="detail-eyebrow">FULL TIME</span>
-        <h3>赛果与比赛信息</h3>
-      </div>
-      <AppIcon name="ball" :size="23" />
-    </div>
+  <MatchDetailDisclosure class="detail-facts panel" title="赛果与比赛信息" eyebrow="FULL TIME">
     <div class="match-facts-grid">
       <div>
         <span>常规时间赛果</span><strong>{{ winner }}</strong>
@@ -68,5 +62,5 @@ const hasExtraTime = computed(
         查看预测复盘<AppIcon name="arrow" :size="15" />
       </button>
     </div>
-  </section>
+  </MatchDetailDisclosure>
 </template>

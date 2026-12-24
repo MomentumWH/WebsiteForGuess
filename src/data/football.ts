@@ -23,6 +23,7 @@ function validTeam(value: unknown): boolean {
   const team = value as Record<string, unknown>
   return (
     ['id', 'name', 'short', 'color'].every((key) => typeof team[key] === 'string') &&
+    (team.englishName === undefined || typeof team.englishName === 'string') &&
     (team.badgeUrl === undefined || typeof team.badgeUrl === 'string') &&
     (team.officialId === undefined ||
       (typeof team.officialId === 'string' && /^\d+$/.test(team.officialId)))

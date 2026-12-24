@@ -2,7 +2,7 @@ import 'vue-router'
 
 declare module 'vue-router' {
   interface RouteMeta {
-    /** Standalone workspace; skip the admin UI and session initialization. */
+    /** 独立布局，跳过后台界面和动态菜单。登录要求由 requiresAuth 决定。 */
     minimalLayout?: boolean
     /** 菜单/面包屑标题 */
     title?: string

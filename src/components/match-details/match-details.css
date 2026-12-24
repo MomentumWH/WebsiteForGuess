@@ -172,16 +172,6 @@
   padding: 25px 26px;
   margin-top: 22px;
 }
-.match-details .detail-section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.match-details .detail-section-heading h3 {
-  font-size: 20px;
-  margin-top: 7px;
-}
 .match-details .detail-count {
   color: var(--md-secondary, #758077);
   background: var(--md-soft, #f1f4ef);
@@ -215,17 +205,29 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px 20px;
   border-top: 1px solid var(--md-border, #e6ebe3);
-  padding: 24px 0 10px;
+  padding: clamp(14px, 2vw, 22px);
+}
+.match-details .detail-prediction > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .match-details .detail-prediction h4 {
   font-size: 19px;
-  margin: 8px 0;
+  line-height: 1.35;
+  margin: 0;
 }
 .match-details .detail-prediction p {
   color: var(--md-secondary, #758077);
   font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+.match-details .detail-prediction .detail-secondary-button {
+  min-height: 44px;
 }
 .match-details .detail-secondary-button {
   display: inline-flex;
@@ -395,17 +397,18 @@
 }
 .match-details .detail-forms-grid {
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
-.match-details .detail-form-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.match-details .detail-upcoming-list {
+  margin-top: 14px;
+  border-top: 1px solid var(--md-border, #e7ebe3);
 }
-.match-details .detail-form-title h3 {
-  font-size: 19px;
-  margin-top: 5px;
+.match-details .detail-upcoming-vs {
+  color: var(--md-secondary, #758077);
+  font-size: 12px;
+  text-align: center;
 }
 .match-details .form-overview {
   display: flex;
@@ -613,15 +616,8 @@
     align-items: flex-start;
     flex-direction: column;
   }
-  .match-details .detail-form-title {
-    gap: 8px;
-  }
-  .match-details .detail-form-title h3 {
-    font-size: 17px;
-  }
-  .match-details .detail-form-title .detail-eyebrow {
-    font-size: 10px;
-    letter-spacing: 1px;
+  .match-details .detail-prediction .detail-secondary-button {
+    width: 100%;
   }
   .match-details .history-row-teams {
     grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr);

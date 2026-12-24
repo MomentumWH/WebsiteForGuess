@@ -4,6 +4,7 @@ import type { Match } from '@/data/matches'
 import { statisticDefinitions, formatStatistic, type MatchStatistics } from '@/data/matchStatistics'
 import TeamBadge from '@/components/matchday/TeamBadge.vue'
 import AppIcon from '@/components/matchday/AppIcon.vue'
+import MatchDetailDisclosure from './MatchDetailDisclosure.vue'
 const props = defineProps<{
   match: Match
   statistics?: MatchStatistics
@@ -64,20 +65,17 @@ const updatedAt = computed(() =>
 )
 </script>
 <template>
-  <section
+  <MatchDetailDisclosure
     class="match-statistics-panel panel"
     :aria-busy="loading"
-    aria-labelledby="match-statistics-title"
+    title="技术统计"
+    eyebrow="MATCH STATISTICS"
   >
-    <div class="detail-section-heading">
-      <div>
-        <span class="detail-eyebrow">MATCH STATISTICS</span>
-        <h3 id="match-statistics-title">技术统计</h3>
-      </div>
+    <template #actions>
       <button class="statistics-refresh" :disabled="loading" @click="$emit('refresh')">
         <AppIcon name="refresh" :size="14" />{{ loading ? '同步中' : '更新统计' }}
       </button>
-    </div>
+    </template>
     <p class="statistics-intro">从控球到攻防，回看双方在场上的表现。</p>
     <div v-if="notice" class="statistics-notice" role="status">
       <AppIcon name="info" :size="16" /><span
@@ -137,7 +135,7 @@ const updatedAt = computed(() =>
     <p v-if="match.league === 'ucl'" class="detail-note">
       末 15 分钟控球率按 UEFA 提供的独立窗口展示，五分钟走势图使用逐事件记录。
     </p>
-  </section>
+  </MatchDetailDisclosure>
 </template>
 <style scoped>
 .match-statistics-panel {

@@ -1,5 +1,6 @@
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import { isSquadFeed, type SquadFeed } from '@/data/squad'
+import { fetchFootball } from '@/utils/request'
 
 const key = 'matchday.arsenal-squad.v1'
 export function useArsenalSquad() {
@@ -33,7 +34,7 @@ export function useArsenalSquad() {
     controller = requestController
     const timeout = window.setTimeout(() => requestController.abort(), 45000)
     try {
-      const response = await fetch('/api/football/arsenal/squad', {
+      const response = await fetchFootball('/api/football/arsenal/squad', {
         signal: requestController.signal,
         cache: 'no-store',
       })

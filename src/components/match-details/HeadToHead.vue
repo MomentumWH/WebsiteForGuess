@@ -3,20 +3,22 @@ import { computed } from 'vue'
 import type { Match } from '@/data/matches'
 import { summarizeForm } from '@/data/matchDetails'
 import HistoryMatchList from './HistoryMatchList.vue'
+import MatchDetailDisclosure from './MatchDetailDisclosure.vue'
 const props = defineProps<{ match: Match; matches: Match[]; loading: boolean }>()
 // 注释修改时间：2026-10-22
 // 用途与逻辑：汇总双方交锋表现，以当前主队为观察对象计算历史胜平负数据。
 const summary = computed(() => summarizeForm(props.matches, props.match.home))
 </script>
 <template>
-  <section class="detail-h2h panel" :aria-busy="loading">
-    <div class="detail-section-heading">
-      <div>
-        <span class="detail-eyebrow">HEAD TO HEAD</span>
-        <h3>近期交手记录</h3>
-      </div>
+  <MatchDetailDisclosure
+    class="detail-h2h panel"
+    title="近期交手记录"
+    eyebrow="HEAD TO HEAD"
+    :aria-busy="loading"
+  >
+    <template #meta>
       <span class="detail-count">{{ matches.length }} 场</span>
-    </div>
+    </template>
     <template v-if="matches.length"
       ><div class="h2h-summary">
         <div>
@@ -46,5 +48,5 @@ const summary = computed(() => summarizeForm(props.matches, props.match.home))
       <p>{{ loading ? '同步完成后会自动显示。' : '已查询范围内没有双方交手的已完赛记录。' }}</p>
     </div>
     <p class="detail-note">最近 {{ matches.length }} 次交手 · 按比赛时间从近到远</p>
-  </section>
+  </MatchDetailDisclosure>
 </template>

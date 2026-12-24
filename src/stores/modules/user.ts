@@ -1,7 +1,8 @@
 import { computed, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { getToken, removeToken, setToken } from '@/utils/auth'
-import { getUserInfoApi, loginApi } from '@/api/modules/user'
+import { getUserInfoApi, loginApi, saveAccountProfile } from '@/api/modules/user'
+import type { AccountProfile } from '@/data/account'
 import type { LoginPayload, UserInfo } from '@/types/user'
 
 export const useUserStore = defineStore('user', () => {
@@ -12,12 +13,21 @@ export const useUserStore = defineStore('user', () => {
   let sessionVersion = 0
   let userInfoRequest: Promise<UserInfo> | undefined
 
-  function resetToken(): void {
+  function updateTokenState(value: string): void {
     sessionVersion += 1
-    token.value = ''
+    token.value = value
     userInfo.value = null
     userInfoRequest = undefined
+  }
+
+  function resetToken(): void {
+    updateTokenState('')
     removeToken()
+  }
+
+  function syncToken(): void {
+    const stored = getToken() ?? ''
+    if (stored !== token.value) updateTokenState(stored)
   }
 
   function fetchUserInfo(): Promise<UserInfo> {
@@ -53,5 +63,23 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  return { token, userInfo, roles, isLoggedIn, login, fetchUserInfo, resetToken }
+  async function saveProfile(profile: AccountProfile): Promise<UserInfo> {
+    const version = sessionVersion
+    const info = await saveAccountProfile(profile)
+    if (version !== sessionVersion) throw new Error('登录状态已变更，请重新登录')
+    userInfo.value = info
+    return info
+  }
+
+  return {
+    token,
+    userInfo,
+    roles,
+    isLoggedIn,
+    login,
+    fetchUserInfo,
+    resetToken,
+    syncToken,
+    saveProfile,
+  }
 })

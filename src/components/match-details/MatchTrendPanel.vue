@@ -5,6 +5,7 @@ import type { MatchEvents } from '@/data/matchEvents'
 import type { MatchStatistics } from '@/data/matchStatistics'
 import { buildMatchTrend, trendPeriodMinutes } from '@/data/matchTrend'
 import TeamBadge from '@/components/matchday/TeamBadge.vue'
+import MatchDetailDisclosure from './MatchDetailDisclosure.vue'
 
 const props = defineProps<{
   match: Match
@@ -41,16 +42,11 @@ const visiblePeriods = computed(() => {
 </script>
 
 <template>
-  <section class="match-trend panel" aria-labelledby="match-trend-title" :aria-busy="loading">
-    <header class="trend-heading">
-      <div>
-        <h3 id="match-trend-title">比赛走势</h3>
-        <p class="trend-caption">
-          每 5 分钟对比一次。选中时段查看指标和当时比分，补时归入各半场末段。
-        </p>
-      </div>
+  <MatchDetailDisclosure class="match-trend panel" title="比赛走势" :aria-busy="loading">
+    <template v-if="trend" #meta>
       <span v-if="trend" class="trend-mode">{{ modes[trend.mode] }}</span>
-    </header>
+    </template>
+    <p class="trend-caption">每 5 分钟对比一次。选中时段查看指标和当时比分，补时归入各半场末段。</p>
 
     <template v-if="trend && period">
       <div class="trend-toolbar">
@@ -209,7 +205,7 @@ const visiblePeriods = computed(() => {
     <p v-else class="trend-empty" role="status">
       {{ loading ? '正在核对官方进球时间…' : '暂无可与常规时间赛果核对的进球时间，无法绘制走势。' }}
     </p>
-  </section>
+  </MatchDetailDisclosure>
 </template>
 
 <style scoped>
@@ -229,18 +225,12 @@ const visiblePeriods = computed(() => {
   --trend-home-light: #ec6386;
   --trend-away-light: #779df7;
 }
-.trend-heading,
 .trend-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
-}
-.trend-heading h3 {
-  margin: 0 0 5px;
-  font-size: clamp(19px, 3vw, 25px);
-  letter-spacing: -0.025em;
 }
 .trend-caption {
   color: var(--md-muted);

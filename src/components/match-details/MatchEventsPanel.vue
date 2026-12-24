@@ -2,9 +2,11 @@
 import { computed, shallowRef, watch } from 'vue'
 import type { Match } from '@/data/matches'
 import { eventTime, type MatchEvents } from '@/data/matchEvents'
+import { formatSubstitutionPlayer } from '@/data/playerTranslations'
 import AppIcon from '@/components/matchday/AppIcon.vue'
 import TeamBadge from '@/components/matchday/TeamBadge.vue'
 import LiquidGlassTabs from '@/components/matchday/LiquidGlassTabs.vue'
+import MatchDetailDisclosure from './MatchDetailDisclosure.vue'
 
 const props = defineProps<{
   match: Match
@@ -78,20 +80,17 @@ const filters = [
 </script>
 
 <template>
-  <section
+  <MatchDetailDisclosure
     class="match-events-panel panel"
     :aria-busy="loading"
-    aria-labelledby="match-events-title"
+    title="比赛赛况"
+    eyebrow="THE MATCH STORY"
   >
-    <div class="detail-section-heading">
-      <div>
-        <span class="detail-eyebrow">THE MATCH STORY</span>
-        <h3 id="match-events-title">比赛赛况</h3>
-      </div>
+    <template #actions>
       <button class="events-refresh" :disabled="loading" @click="$emit('refresh')">
         <AppIcon name="refresh" :size="14" />{{ loading ? '同步中' : '更新赛况' }}
       </button>
-    </div>
+    </template>
     <div class="events-intro">
       <p>从进球到换人，回看比赛的关键时刻。</p>
       <span v-if="timeline"
@@ -140,10 +139,12 @@ const filters = [
           </div>
           <template v-if="event.type === 'substitution'"
             ><div class="event-player event-in">
-              <span>↑ 上场</span><strong>{{ event.playerIn?.name ?? '官方未提供球员' }}</strong>
+              <span>↑ 上场</span
+              ><strong>{{ formatSubstitutionPlayer(event.playerIn?.name) }}</strong>
             </div>
             <div class="event-player event-out">
-              <span>↓ 下场</span><strong>{{ event.playerOut?.name ?? '官方未提供球员' }}</strong>
+              <span>↓ 下场</span
+              ><strong>{{ formatSubstitutionPlayer(event.playerOut?.name) }}</strong>
             </div></template
           >
           <template v-else
@@ -179,7 +180,7 @@ const filters = [
         match.league === 'ucl' ? '欧冠助攻作为独立事件展示，不与临近进球自动配对。' : ''
       }}加时事件保留，点球大战不计入本时间线。
     </p>
-  </section>
+  </MatchDetailDisclosure>
 </template>
 
 <style scoped>

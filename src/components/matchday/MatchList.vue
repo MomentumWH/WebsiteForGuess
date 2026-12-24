@@ -132,6 +132,7 @@ const { beforeLeave, clearLeavingSize } = useListMotion(
           <MatchFixtureCard
             v-for="(match, index) in future"
             :key="`${league}:${match.id}`"
+            class="has-laser-hover"
             :match="match"
             :prediction="predictions[match.id]"
             :now="now"
@@ -286,8 +287,8 @@ const { beforeLeave, clearLeavingSize } = useListMotion(
   height: clamp(360px, 60vh, 620px);
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 3px 8px 3px 3px;
-  margin: -3px -8px -3px -3px;
+  padding: 6px 8px 6px 6px;
+  margin: -6px -8px -6px -6px;
   scrollbar-width: thin;
   scrollbar-color: var(--md-accent, #a1b99c) transparent;
   overflow-anchor: none;

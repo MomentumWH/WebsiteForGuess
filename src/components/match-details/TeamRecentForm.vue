@@ -4,6 +4,7 @@ import type { Match, Team } from '@/data/matches'
 import { formResult, summarizeForm } from '@/data/matchDetails'
 import TeamBadge from '@/components/matchday/TeamBadge.vue'
 import HistoryMatchList from './HistoryMatchList.vue'
+import MatchDetailDisclosure from './MatchDetailDisclosure.vue'
 const props = defineProps<{ team: Team; matches: Match[]; side: string; loading: boolean }>()
 // 注释修改时间：2026-10-22
 // 用途与逻辑：汇总球队近期表现，使用当前比赛列表和球队信息计算胜平负概况。
@@ -16,17 +17,16 @@ const results = computed(() =>
 const labels = { win: '胜', draw: '平', loss: '负' }
 </script>
 <template>
-  <section class="detail-form panel" :aria-busy="loading">
-    <div class="detail-section-heading">
-      <div class="detail-form-title">
-        <TeamBadge :team="team" :size="36" />
-        <div>
-          <span class="detail-eyebrow">{{ side }} · RECENT FORM</span>
-          <h3>{{ team.name }}</h3>
-        </div>
-      </div>
+  <MatchDetailDisclosure
+    class="detail-form panel"
+    :title="`${team.name}近期战绩`"
+    :eyebrow="side"
+    :aria-busy="loading"
+  >
+    <template #leading><TeamBadge :team="team" :size="32" aria-hidden="true" /></template>
+    <template #meta>
       <span class="detail-count">近 {{ matches.length }} 场</span>
-    </div>
+    </template>
     <template v-if="matches.length"
       ><div class="form-overview">
         <div class="form-chips" aria-label="最近五场胜平负，左侧为最近一场">
@@ -61,5 +61,5 @@ const labels = { win: '胜', draw: '平', loss: '负' }
           : '左侧为最近一场，胜平负均以本队为准。'
       }}
     </p>
-  </section>
+  </MatchDetailDisclosure>
 </template>

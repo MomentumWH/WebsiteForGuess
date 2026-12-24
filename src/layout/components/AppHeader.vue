@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { NIcon, useDialog } from 'naive-ui'
+import { NIcon, useDialog, useMessage } from 'naive-ui'
 import type { DropdownOption } from 'naive-ui'
 import LogOutOutline from '@vicons/ionicons5/es/LogOutOutline'
 import MenuOutline from '@vicons/ionicons5/es/MenuOutline'
@@ -9,13 +9,15 @@ import MoonOutline from '@vicons/ionicons5/es/MoonOutline'
 import PersonOutline from '@vicons/ionicons5/es/PersonOutline'
 import SunnyOutline from '@vicons/ionicons5/es/SunnyOutline'
 import { appConfig } from '@/config/app'
-import { resetSession } from '@/services/session'
+import { arsenalAvatar } from '@/data/account'
+import { logoutSession } from '@/services/session'
 import { useAppStore } from '@/stores/modules/app'
 import { useUserStore } from '@/stores/modules/user'
 
 const route = useRoute()
 const router = useRouter()
 const dialog = useDialog()
+const message = useMessage()
 const appStore = useAppStore()
 const userStore = useUserStore()
 
@@ -41,8 +43,8 @@ const dropdownOptions: DropdownOption[] = [
   },
 ]
 
-// 注释修改时间：2026-10-22
-// 用途与逻辑：处理用户菜单，退出时先确认并统一清理会话，选择个人中心时跳转对应页面。
+// 修改时间：2026-12-22；调用记录：GPT-20261222-011
+// 用途与逻辑：处理退出会话，并根据当前账号后端选择个人设置入口。
 function handleDropdownSelect(key: string): void {
   // 退出操作先显示确认弹窗，只有确认后才真正清除登录状态。
   if (key === 'logout') {
@@ -51,17 +53,21 @@ function handleDropdownSelect(key: string): void {
       content: '确定要退出登录吗？',
       positiveText: '确定',
       negativeText: '取消',
-      // 注释修改时间：2026-10-22
-      // 用途与逻辑：确认退出后清理会话，通过统一重置方法移除登录与权限状态，再返回登录页。
-      onPositiveClick: () => {
-        // 通过统一会话服务清除 Token、用户信息与动态路由，再返回登录入口。
-        resetSession()
-        void router.replace(appConfig.loginPath)
+      // 修改时间：2026-12-22；调用记录：GPT-20261222-008
+      // 用途与逻辑：确认退出后撤销后端会话并清理本机登录状态；失败时反馈错误。
+      onPositiveClick: async () => {
+        try {
+          await logoutSession()
+          await router.replace(appConfig.loginPath)
+        } catch (cause) {
+          message.error(cause instanceof Error ? cause.message : '退出失败，请稍后重试')
+          return false
+        }
       },
     })
   } else if (key === 'profile') {
     // 个人中心选项只负责路由导航，不触发会话清理。
-    router.push('/profile')
+    router.push(appConfig.useMatchdayAuth ? '/account' : '/profile')
   }
 }
 </script>
@@ -98,10 +104,12 @@ function handleDropdownSelect(key: string): void {
       </n-button>
       <n-dropdown :options="dropdownOptions" trigger="hover" @select="handleDropdownSelect">
         <div class="user-info">
-          <n-avatar round size="small" :src="userStore.userInfo?.avatar || undefined">
+          <n-avatar round size="small" :src="userStore.userInfo?.avatar || arsenalAvatar">
             {{ userStore.userInfo?.nickname?.charAt(0) }}
           </n-avatar>
-          <span class="nickname">{{ userStore.userInfo?.nickname || '未登录' }}</span>
+          <span class="nickname">
+            {{ userStore.userInfo?.nickname || (userStore.userInfo ? '阿森纳球迷' : '未登录') }}
+          </span>
         </div>
       </n-dropdown>
     </div>

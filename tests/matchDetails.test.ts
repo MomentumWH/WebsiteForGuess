@@ -10,6 +10,7 @@ import {
   matchHistory,
   sameTeam,
   summarizeForm,
+  upcomingTeamMatches,
 } from '../src/data/matchDetails.ts'
 import { isFootballFeed, type FootballFeed } from '../src/data/football.ts'
 import type { FootballService } from '../server/football/service.ts'
@@ -107,6 +108,44 @@ test('a club recent form includes other opponents; cross-provider club identitie
   assert.ok(
     sameTeam({ ...teams.arsenal!, id: 'ucl-team-52683' }, { ...teams.city!, id: 'pl-team-7' }),
   )
+})
+test('upcoming fixtures show each team’s next three confirmed kickoffs after the selected match', () => {
+  const future = (id: number, day: number, home = selected.home, away = teams.chelsea!) => ({
+    ...selected,
+    id: `pl-${id}`,
+    kickoff: `2026-10-${day}T19:00:00Z`,
+    home,
+    away,
+  })
+  const first = future(1, 21, teams.chelsea!, selected.home)
+  const second = { ...future(2, 22), id: 'ucl-2', league: 'ucl' as const }
+  const away = future(3, 24, selected.away)
+  const third = future(4, 25)
+  const fourth = future(5, 26)
+  const fixtures = [
+    fourth,
+    selected,
+    second,
+    future(6, 19),
+    first,
+    first,
+    away,
+    third,
+    { ...future(7, 21), kickoff: '' },
+    { ...future(8, 21), status: 'postponed' as const },
+    { ...future(9, 21), status: 'cancelled' as const },
+    { ...future(10, 21), status: 'finished' as const, actual: [1, 0] as [number, number] },
+    future(11, 21, teams.liverpool!),
+  ]
+
+  assert.deepEqual(upcomingTeamMatches(selected, fixtures, now), {
+    home: [first, second, third],
+    away: [away],
+  })
+  assert.deepEqual(upcomingTeamMatches(selected, fixtures, Date.parse(second.kickoff)), {
+    home: [third, fourth],
+    away: [away],
+  })
 })
 test('details validation rejects wrong teams, duplicate seasons/sources and malformed optional facts', () => {
   const rows = [past(1, '2026-10-01', [1, 0])]

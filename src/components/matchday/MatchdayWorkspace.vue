@@ -2,6 +2,9 @@
 import { computed, defineAsyncComponent, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/modules/app'
+import { useUserStore } from '@/stores/modules/user'
+import { appConfig } from '@/config/app'
+import { arsenalAvatar } from '@/data/account'
 import {
   teams,
   summarize,
@@ -37,6 +40,17 @@ type Section = 'overview' | 'predict' | 'review' | 'stats' | 'squad' | 'match'
 const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
+const userStore = useUserStore()
+// 创建时间：2026-12-22；调用记录：GPT-20261222-009
+// 用途与逻辑：读取导航守卫确认的账号资料，使账号入口随会话状态更新。
+const account = computed(() => userStore.userInfo)
+// 创建时间：2026-12-22；调用记录：GPT-20261222-011
+// 用途与逻辑：已有真实账号时进入个人设置，演示模式则继续通过账号页管理会话。
+const accountRoute = computed(() =>
+  appConfig.useMatchdayAuth && account.value
+    ? { name: 'MatchdayAccount' }
+    : { name: 'Login', query: { redirect: route.fullPath } },
+)
 // 注释修改时间：2026-10-22
 // 用途与逻辑：派生深色模式标记，以全局主题状态驱动前台主题展示。
 const isDark = computed(() => appStore.theme === 'dark')
@@ -99,6 +113,7 @@ const {
   seasonLabel,
   loading: syncing,
   error: syncError,
+  readAt,
   refresh,
 } = useFootballMatches()
 const { predictions, personal, storageMessage, now, save, remove, exportRecords } =
@@ -388,8 +403,17 @@ function download() {
         <button class="sidebar-help" @click="openInfo('guide')">
           <AppIcon name="book" :size="17" />使用指南<AppIcon name="chevron" :size="13" /></button
         ><button class="profile-button" @click="openInfo('settings')">
-          <span class="avatar">G<span></span></span
-          ><span><strong>Gunner</strong><small>我的个人空间</small></span
+          <span class="avatar">
+            <img
+              class="account-photo"
+              :class="{ 'club-crest': !account?.avatar }"
+              :src="account?.avatar || arsenalAvatar"
+              alt=""
+            />
+            <span></span> </span
+          ><span
+            ><strong>{{ account?.nickname || '阿森纳球迷' }}</strong
+            ><small>我的个人空间</small></span
           ><AppIcon name="settings" :size="17" />
         </button>
       </div>
@@ -427,9 +451,9 @@ function download() {
             @click="openInfo('notifications')"
           >
             <AppIcon name="bell" :size="19" /></button
-          ><button class="header-avatar" aria-label="打开个人设置" @click="openInfo('settings')">
-            G
-          </button>
+          ><RouterLink class="account-entry" :to="accountRoute" :title="account?.nickname">{{
+            account ? '账号' : '登录'
+          }}</RouterLink>
         </div>
       </header>
       <main class="main-content">
@@ -448,6 +472,7 @@ function download() {
           :sources="sources"
           :loading="syncing"
           :error="syncError"
+          :read-at="readAt"
           @refresh="refresh"
         />
         <SquadWorkspace v-if="section === 'squad'" :query="query" />
@@ -628,9 +653,15 @@ function download() {
         </p></template
       ><template v-else-if="infoKind === 'settings'"
         ><div class="settings-profile">
-          <span class="avatar">G</span>
+          <span class="avatar"
+            ><img
+              class="account-photo"
+              :class="{ 'club-crest': !account?.avatar }"
+              :src="account?.avatar || arsenalAvatar"
+              alt=""
+          /></span>
           <div>
-            <strong>Gunner</strong>
+            <strong>{{ account?.nickname || '阿森纳球迷' }}</strong>
             <p>阿森纳 · 英超 / 欧冠</p>
           </div>
         </div>
@@ -642,8 +673,11 @@ function download() {
             <AppIcon name="download" :size="15" />导出
           </button>
         </div>
+        <RouterLink class="export-button" :to="accountRoute">
+          {{ account ? '管理账号' : '登录账号' }}
+        </RouterLink>
         <p class="info-notice">
-          本版无需登录，个人预测仅存储在当前浏览器。真实赛事使用独立比赛编号，数据同步不会覆盖个人预测；旧演示记录仍可导出。
+          个人预测存储在当前浏览器。真实赛事使用独立比赛编号，数据同步不会覆盖个人预测；旧演示记录仍可导出。
         </p></template
       ><template v-else
         ><div class="notification-empty">
@@ -901,6 +935,16 @@ function download() {
   background: #5e9956;
   border-radius: 50%;
 }
+.account-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.account-photo.club-crest {
+  padding: 4px;
+  object-fit: contain;
+}
 .profile-button strong {
   font-size: 14px;
   color: var(--md-secondary, #647158);
@@ -986,16 +1030,22 @@ function download() {
   color: var(--md-secondary, #8b997e) !important;
   position: relative;
 }
-.header-avatar {
-  border: 3px solid var(--md-border, white);
-  outline: 1px solid var(--md-border, #e7ebde);
-  width: 31px;
-  height: 31px;
-  border-radius: 50%;
+.account-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 35px;
+  padding: 4px 12px;
+  border: 1px solid var(--md-border, #e7ebde);
+  border-radius: 10px;
   background: var(--md-soft, #edf1e2);
-  color: var(--md-secondary, #7c8f60);
-  font-family: Georgia, serif;
-  font-size: 19px;
+  color: var(--md-text, #315f49);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.account-entry:hover {
+  border-color: var(--md-accent, #ba1c37);
 }
 .main-content {
   max-width: 1510px;
@@ -1614,8 +1664,7 @@ function download() {
     font-size: 13px;
   }
   .search-box > span,
-  .header-divider,
-  .header-avatar {
+  .header-divider {
     display: none;
   }
   .main-content {

@@ -84,6 +84,7 @@ function makeTeam(
   short: string,
   league: 'pl' | 'ucl',
   logo?: string,
+  englishName = name,
 ): Team {
   if (![id, name, short].every((value) => typeof value === 'string' && value.length > 0))
     throw new Error('球队字段缺失')
@@ -97,6 +98,7 @@ function makeTeam(
       short,
       color: '#315f49',
     }),
+    englishName,
     officialId: String(id),
     ...(badgeUrl ? { badgeUrl } : {}),
   }
@@ -229,6 +231,7 @@ export function normalizeUefa(payload: unknown, season: number): Match[] {
         m.homeTeam.teamCode || m.homeTeam.internationalName,
         'ucl',
         uefaLogo(m.homeTeam),
+        m.homeTeam.translations?.displayName?.EN || m.homeTeam.internationalName,
       ),
       away: makeTeam(
         m.awayTeam.id,
@@ -236,6 +239,7 @@ export function normalizeUefa(payload: unknown, season: number): Match[] {
         m.awayTeam.teamCode || m.awayTeam.internationalName,
         'ucl',
         uefaLogo(m.awayTeam),
+        m.awayTeam.translations?.displayName?.EN || m.awayTeam.internationalName,
       ),
       kickoff,
       venue: m.stadium?.translations?.name?.ZH || m.stadium?.translations?.name?.EN || '球场待定',

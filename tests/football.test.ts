@@ -213,6 +213,24 @@ test('PL follows official _next cursors and merges boundary duplicates', async (
   assert.equal(urls[1]!.searchParams.get('_next'), 'second')
 })
 
+test('transient page failures retry without changing pagination result', async () => {
+  let calls = 0
+  const fetcher: typeof fetch = async () => {
+    calls += 1
+    if (calls === 1) return new Response(null, { status: 503 })
+    return Response.json(plPage())
+  }
+  const matches = await fetchCompetitionMatches('pl', sourceUrls(2026).pl, 2026, fetcher, 1000, {
+    retries: 1,
+    retryDelayMs: 0,
+  })
+  assert.equal(calls, 2)
+  assert.deepEqual(
+    matches.map((m) => m.id),
+    ['pl-123'],
+  )
+})
+
 test('UEFA reads every offset page, including the empty terminal page after a full page', async () => {
   const offsets: number[] = []
   const fetcher: typeof fetch = async (input) => {

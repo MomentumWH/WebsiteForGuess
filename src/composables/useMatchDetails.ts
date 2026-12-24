@@ -1,6 +1,7 @@
 import { computed, shallowRef, watch, type MaybeRefOrGetter, toValue } from 'vue'
 import { isMatchDetails, matchHistory, type MatchDetails } from '@/data/matchDetails'
 import type { Match } from '@/data/matches'
+import { fetchFootball } from '@/utils/request'
 
 export function useMatchDetails(
   match: MaybeRefOrGetter<Match | undefined>,
@@ -31,10 +32,13 @@ export function useMatchDetails(
         window.clearTimeout(timeout)
       })
       try {
-        const response = await fetch(`/api/football/matches/${encodeURIComponent(selected.id)}`, {
-          signal: controller.signal,
-          cache: 'no-store',
-        })
+        const response = await fetchFootball(
+          `/api/football/matches/${encodeURIComponent(selected.id)}`,
+          {
+            signal: controller.signal,
+            cache: 'no-store',
+          },
+        )
         const value: unknown = await response.json()
         if (!response.ok || !isMatchDetails(value) || value.match.id !== selected.id)
           throw new Error('比赛资料暂时无法获取，请稍后重试')

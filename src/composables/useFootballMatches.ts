@@ -1,11 +1,13 @@
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import { isFootballFeed, type FootballFeed, type FootballSource } from '@/data/football'
+import { fetchFootball } from '@/utils/request'
 
 const CACHE_KEY = 'matchday.official-fixtures.v2'
 export function useFootballMatches() {
   const feed = shallowRef<FootballFeed | null>(null)
   const loading = shallowRef(false)
   const error = shallowRef('')
+  const readAt = shallowRef<string | null>(null)
   const offline = shallowRef(false)
   let disposed = false
   let controller: AbortController | undefined
@@ -37,16 +39,26 @@ export function useFootballMatches() {
     controller = new AbortController()
     const timeout = window.setTimeout(() => controller?.abort(), 30_000)
     try {
-      const response = await fetch('/api/football/matches', {
+      const response = await fetchFootball('/api/football/matches', {
         signal: controller.signal,
         cache: 'no-store',
       })
-      const value: unknown = await response.json()
-      if (!isFootballFeed(value)) throw new Error('赛事服务未返回有效数据，请稍后重试')
+      const value: unknown = await response.json().catch(() => null)
+      if (!isFootballFeed(value)) {
+        throw new Error(response.ok ? '赛事服务返回的数据无效' : '暂时无法读取赛事服务')
+      }
       if (disposed) return
+      if (!response.ok) {
+        // 服务端未能读取可用数据时保留浏览器里的上一份赛程。
+        feed.value ??= value
+        offline.value = true
+        error.value = '赛事服务暂时没有可用数据'
+        return
+      }
       feed.value = value
       offline.value = false
-      error.value = response.ok ? '' : '官方数据暂时无法获取，请稍后重试'
+      error.value = ''
+      readAt.value = new Date().toISOString()
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(value))
       } catch {
@@ -58,7 +70,7 @@ export function useFootballMatches() {
       error.value =
         cause instanceof Error && cause.name !== 'AbortError'
           ? cause.message
-          : '同步超时，请稍后重试'
+          : '读取赛程超时，请稍后重试'
     } finally {
       window.clearTimeout(timeout)
       loading.value = false
@@ -80,5 +92,5 @@ export function useFootballMatches() {
     window.clearInterval(timer)
     document.removeEventListener('visibilitychange', onVisible)
   })
-  return { matches, sources, seasonLabel, loading, error, refresh }
+  return { matches, sources, seasonLabel, loading, error, readAt, refresh }
 }

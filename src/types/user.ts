@@ -1,3 +1,5 @@
+import type { AccountProfile } from '@/data/account'
+
 export interface LoginPayload {
   username: string
   password: string
@@ -8,9 +10,10 @@ export interface LoginResult {
 }
 
 export interface UserInfo {
-  id: number
+  id: string | number
   username: string
   nickname: string
   avatar: string
   roles: string[]
+  profile?: AccountProfile | null
 }

@@ -31,13 +31,13 @@ export function resolveRoutePath(basePath: string, path: string): string {
   return `${basePath}/${path}`.replace(/\/+/g, '/')
 }
 
-export function getLoginRedirect(value: unknown): string {
+export function getLoginRedirect(value: unknown, fallback: string = appConfig.homePath): string {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) {
-    return appConfig.homePath
+    return fallback
   }
   if (value.includes('\\') || Array.from(value).some((character) => character.charCodeAt(0) < 32)) {
-    return appConfig.homePath
+    return fallback
   }
   const path = value.split(/[?#]/)[0].replace(/\/+$/, '')
-  return path === appConfig.loginPath ? appConfig.homePath : value
+  return path === appConfig.loginPath ? fallback : value
 }

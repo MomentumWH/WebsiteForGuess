@@ -9,6 +9,7 @@ pnpm-debug.log*
 node_modules
 .pnpm-store
 .cache/
+backend/.data/
 dist
 dist-ssr
 *.local

@@ -63,14 +63,14 @@ onUnmounted(() => {
   unlockScroll()
 })
 
-// 注释修改时间：2026-10-22
-// 用途与逻辑：生成联赛同步标签，优先提示核对中，再根据来源状态区分更新、缓存或缺失。
+// 修改时间：2026-12-22；调用记录：GPT-20261222-002
+// 用途与逻辑：先提示读取进度，再按联赛展示数据可用、缓存或缺失状态。
 function sourceLabel(league: 'pl' | 'ucl') {
   // 加载阶段直接显示核对中，避免旧来源结果被误认为本次结果。
-  if (content.value.phase === 'loading') return '核对中'
+  if (content.value.phase === 'loading') return '读取中'
   // 按联赛查找来源，再区分成功更新、可用缓存和未取得数据。
   const source = content.value.sources.find((item) => item.league === league)
-  if (source?.state === 'success') return '已更新'
+  if (source?.state === 'success') return '数据可用'
   return source?.updatedAt ? '保留缓存' : '暂未获取'
 }
 </script>
@@ -87,7 +87,7 @@ function sourceLabel(league: 'pl' | 'ucl') {
       @close="unlockScroll"
     >
       <div class="overlay-heading">
-        <span class="overlay-brand"><i></i>MATCHDAY<span> / </span>赛事同步</span>
+        <span class="overlay-brand"><i></i>MATCHDAY<span> / </span>赛程刷新</span>
         <button
           type="button"
           class="overlay-close"

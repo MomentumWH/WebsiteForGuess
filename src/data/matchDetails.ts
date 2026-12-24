@@ -1,4 +1,4 @@
-import type { Match, Team } from './matches.ts'
+import { isMatchLocked, type Match, type Team } from './matches.ts'
 import { isOfficialMatch, type FootballSource } from './football.ts'
 import { isMatchStatistics, type MatchStatistics } from './matchStatistics.ts'
 import { isMatchEvents, type MatchEvents } from './matchEvents.ts'
@@ -75,6 +75,17 @@ export function historyDate(value: string): string {
     month: '2-digit',
     day: '2-digit',
   }).format(new Date(value))
+}
+export function upcomingTeamMatches(match: Match, records: Match[], now: number) {
+  const kickoff = Date.parse(match.kickoff)
+  const cutoff = Number.isFinite(kickoff) ? Math.max(now, kickoff) : now
+  const fixtures = [...new Map(records.map((m) => [m.id, m])).values()]
+    .filter((m) => m.id !== match.id && !isMatchLocked(m, cutoff))
+    .sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff) || a.id.localeCompare(b.id))
+  const forTeam = (team: Team) =>
+    fixtures.filter((m) => sameTeam(m.home, team) || sameTeam(m.away, team)).slice(0, 3)
+
+  return { home: forTeam(match.home), away: forTeam(match.away) }
 }
 export function seasonText(season: number): string {
   return `${season}/${String(season + 1).slice(-2)}`

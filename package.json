@@ -26,7 +26,12 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check"
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check",
+    "backend:dev": "pnpm --dir backend dev",
+    "backend:test": "pnpm --dir backend test",
+    "backend:check": "pnpm --dir backend check",
+    "backend:seed": "pnpm --dir backend seed",
+    "backend:migrate": "pnpm --dir backend migrate:sqlite"
   },
   "dependencies": {
     "@vicons/ionicons5": "^0.13.0",

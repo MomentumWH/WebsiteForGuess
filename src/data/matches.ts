@@ -2,6 +2,7 @@ export type League = 'all' | 'pl' | 'ucl'
 export interface Team {
   id: string
   name: string
+  englishName?: string
   short: string
   color: string
   badgeUrl?: string
