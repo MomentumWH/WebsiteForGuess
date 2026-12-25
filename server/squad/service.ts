@@ -1,5 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { fileFootballCache, type FootballCache } from '../football/cache.ts'
 import {
   isSquadFeed,
   recentSquadMatches,
@@ -24,6 +23,7 @@ export const UEFA_PLAYER_STATS = 'https://matchstats.uefa.com/v2/player-statisti
 interface Options {
   football: FootballService
   cacheDir?: string
+  cache?: FootballCache
   fetcher?: typeof fetch
   clock?: () => number
   timeoutMs?: number
@@ -48,8 +48,9 @@ async function mapLimit<T, R>(
 export function createSquadService(options: Options) {
   const season = options.football.season
   const fetcher = options.fetcher ?? fetch
+  const cache = options.cache ?? fileFootballCache(options.cacheDir)
   const clock = options.clock ?? Date.now
-  const file = resolve(options.cacheDir ?? '.cache/football', `arsenal-squad-${season}.json`)
+  const file = `arsenal-squad-${season}.json`
   let feed: SquadFeed | undefined
   let pending: Promise<SquadFeed> | undefined
   let diskLoad: Promise<void> | undefined
@@ -243,9 +244,7 @@ export function createSquadService(options: Options) {
     nextCheck =
       clock() + (sources.some((s) => s.id !== 'roster' && s.state !== 'success') ? 60_000 : 600_000)
     try {
-      await mkdir(resolve(file, '..'), { recursive: true })
-      await writeFile(`${file}.tmp`, JSON.stringify(candidate), 'utf8')
-      await rename(`${file}.tmp`, file)
+      await cache.write(file, candidate)
     } catch {
       /* A read-only cache must not prevent live statistics. */
     }
@@ -255,7 +254,7 @@ export function createSquadService(options: Options) {
     async getFeed(force = false): Promise<SquadFeed> {
       diskLoad ??= (async () => {
         try {
-          const cached: unknown = JSON.parse(await readFile(file, 'utf8'))
+          const cached: unknown = await cache.read(file)
           if (isSquadFeed(cached) && cached.season === season) {
             feed = cached
             nextCheck =

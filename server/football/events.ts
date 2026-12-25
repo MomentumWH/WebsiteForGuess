@@ -1,5 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { fileFootballCache } from './cache.ts'
 import { isMatchEvents, type MatchEvents, type MatchEvent } from '../../src/data/matchEvents.ts'
 import type { Match } from '../../src/data/matches.ts'
 import { normalizeMatchShots, normalizePlEvents, normalizeUefaEvents } from './eventAdapters.ts'
@@ -102,6 +101,7 @@ function complete(events: MatchEvent[], match: Match): boolean {
 export function createMatchEventsService(
   options: Omit<ServiceOptions, 'season' | 'maxAgeMs'> = {},
 ) {
+  const cache = options.cache ?? fileFootballCache(options.cacheDir)
   const clock = options.clock ?? Date.now,
     fetcher = options.fetcher ?? fetch
   const memory = new Map<string, { data: MatchEvents; nextCheck: number }>()
@@ -116,12 +116,12 @@ export function createMatchEventsService(
   }
   async function load(match: Match, key: string): Promise<MatchEvents> {
     const url = eventsUrl(match)
-    const file = resolve(options.cacheDir ?? '.cache/football', `events-${key}-v1.json`)
+    const file = `events-${key}-v1.json`
     let previous = memory.get(key)?.data
     if (previous && !isMatchEvents(previous, match)) previous = undefined
     if (!previous)
       try {
-        const cached: unknown = JSON.parse(await readFile(file, 'utf8'))
+        const cached: unknown = await cache.read(file)
         if (isMatchEvents(cached, match)) previous = cached
       } catch {
         /* A missing cache must not prevent an official request. */
@@ -177,9 +177,7 @@ export function createMatchEventsService(
       )
         throw new Error('本次官方赛况不完整')
       try {
-        await mkdir(resolve(file, '..'), { recursive: true })
-        await writeFile(`${file}.tmp`, JSON.stringify(data), 'utf8')
-        await rename(`${file}.tmp`, file)
+        await cache.write(file, data)
       } catch {
         /* Valid memory data remains usable without disk storage. */
       }

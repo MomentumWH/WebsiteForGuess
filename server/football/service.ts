@@ -1,5 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { fileFootballCache, type FootballCache } from './cache.ts'
 import type { FootballFeed, FootballSource } from '../../src/data/football.ts'
 import { isFootballFeed } from '../../src/data/football.ts'
 import { fetchCompetitionMatches } from './pagination.ts'
@@ -26,6 +25,7 @@ export function sourceUrls(season: number) {
 export interface ServiceOptions {
   season?: number
   cacheDir?: string
+  cache?: FootballCache
   fetcher?: typeof fetch
   clock?: () => number
   timeoutMs?: number
@@ -37,8 +37,9 @@ export function createFootballService(options: ServiceOptions = {}) {
     throw new Error('FOOTBALL_SEASON 必须为赛季起始年份')
   const urls = sourceUrls(season)
   const fetcher = options.fetcher ?? fetch
+  const cache = options.cache ?? fileFootballCache(options.cacheDir)
   const clock = options.clock ?? Date.now
-  const cacheFile = resolve(options.cacheDir ?? '.cache/football', `competitions-${season}-v2.json`)
+  const cacheFile = `competitions-${season}-v2.json`
   let feed: FootballFeed | undefined
   let pending: Promise<FootballFeed> | undefined
   let nextCheck = 0
@@ -47,7 +48,7 @@ export function createFootballService(options: ServiceOptions = {}) {
     if (!diskLoaded) {
       diskLoaded = true
       try {
-        const cached: unknown = JSON.parse(await readFile(cacheFile, 'utf8'))
+        const cached: unknown = await cache.read(cacheFile)
         if (isFootballFeed(cached) && cached.season === season) feed = cached
       } catch {
         /* A missing or damaged cache must not prevent fresh data. */
@@ -125,9 +126,7 @@ export function createFootballService(options: ServiceOptions = {}) {
         ? 60_000
         : (options.maxAgeMs ?? 300_000))
     try {
-      await mkdir(resolve(cacheFile, '..'), { recursive: true })
-      await writeFile(`${cacheFile}.tmp`, JSON.stringify(feed), 'utf8')
-      await rename(`${cacheFile}.tmp`, cacheFile)
+      await cache.write(cacheFile, feed)
     } catch {
       /* Keep the in-memory cache if disk is read-only. */
     }

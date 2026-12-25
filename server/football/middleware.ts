@@ -1,12 +1,20 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { IncomingMessage } from 'node:http'
 import type { FootballService } from './service.ts'
 import { createMatchDetailsService, type MatchDetailsService } from './details.ts'
+
+export type FootballRequest = Pick<IncomingMessage, 'url' | 'method'>
+
+export interface FootballResponse {
+  setHeader(name: string, value: string): FootballResponse
+  writeHead(status: number): FootballResponse
+  end(body?: string): void
+}
 
 export function footballMiddleware(
   service: FootballService,
   details: MatchDetailsService = createMatchDetailsService(service),
 ) {
-  return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+  return (req: FootballRequest, res: FootballResponse, next: () => void) => {
     const url = new URL(req.url ?? '/', 'http://localhost')
     const detailRoute = /^\/api\/football\/matches\/(pl-\d+|ucl-\d+)$/.exec(url.pathname)
     if (!detailRoute && !['/api/football/matches', '/api/football/arsenal'].includes(url.pathname))
