@@ -31,12 +31,14 @@ import { useGlassSurfaces } from '@/composables/useGlassSurfaces'
 // 注释修改时间：2026-10-22
 // 用途与逻辑：按需加载阵容工作区，通过异步组件将阵容功能独立为延迟加载模块。
 const SquadWorkspace = defineAsyncComponent(() => import('@/components/squad/SquadWorkspace.vue'))
+const CrestStudio = defineAsyncComponent(() => import('@/components/crest/CrestStudio.vue'))
 // 注释修改时间：2026-10-22
 // 用途与逻辑：按需加载比赛详情工作区，通过异步导入延后加载详情相关组件。
 const MatchDetailsWorkspace = defineAsyncComponent(
   () => import('@/components/match-details/MatchDetailsWorkspace.vue'),
 )
-type Section = 'overview' | 'predict' | 'review' | 'stats' | 'squad' | 'match'
+type Section = 'overview' | 'predict' | 'review' | 'stats' | 'squad' | 'match' | 'crest'
+const sectionPaths = { squad: '/squad', crest: '/crest' }
 const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
@@ -72,7 +74,13 @@ onUnmounted(() => {
   delete document.documentElement.dataset.matchdayTheme
 })
 const section = shallowRef<Section>(
-  route.name === 'MatchDetails' ? 'match' : route.path === '/squad' ? 'squad' : 'overview',
+  route.name === 'MatchDetails'
+    ? 'match'
+    : route.path === '/crest'
+      ? 'crest'
+      : route.path === '/squad'
+        ? 'squad'
+        : 'overview',
 )
 const previousSection = shallowRef<Section>('overview')
 const glassRoot = useTemplateRef<HTMLElement>('glassRoot')
@@ -87,16 +95,17 @@ useGlassSurfaces(glassRoot, currentGlassScene)
 const detailId = computed(() =>
   typeof route.params.matchId === 'string' ? route.params.matchId : '',
 )
-// 注释修改时间：2026-10-22
-// 用途与逻辑：同步路由与工作区栏目，按详情和阵容路径切换页面，离开时恢复适当栏目。
+// 修改时间：2026-12-25；调用记录：GPT-20261225-002
+// 用途与逻辑：按详情、阵容和队徽路径同步栏目，返回首页时恢复对应栏目。
 watch(
   () => route.path,
   (path) => {
-    // 按比赛详情、球队阵容和普通工作区路径分别恢复栏目状态。
+    // 路由前进或后退时同步侧栏选中项。
     if (route.name === 'MatchDetails') section.value = 'match'
+    else if (path === '/crest') section.value = 'crest'
     else if (path === '/squad') section.value = 'squad'
     else if (section.value === 'match') section.value = previousSection.value
-    else if (section.value === 'squad') section.value = 'overview'
+    else if (section.value === 'squad' || section.value === 'crest') section.value = 'overview'
   },
 )
 const league = shallowRef<League>('all')
@@ -131,6 +140,7 @@ const titles = {
   review: ['预测复盘', '回看当时的判断，发现下一次的可能。'],
   stats: ['数据统计', '用比赛的答案，看见自己的判断力。'],
   squad: ['球队阵容', '认识每一位枪手，读懂每一场表现。'],
+  crest: ['队徽展台', '转动队徽，看看背面藏着什么。'],
   match: ['比赛详情', '从赛前的走势，到终场的答案。'],
 }
 // 注释修改时间：2026-10-22
@@ -243,14 +253,15 @@ const statCards = computed(() => [
     tone: 'blue',
   },
 ])
-// 注释修改时间：2026-10-22
-// 用途与逻辑：切换工作区栏目，必要时清空搜索，同步栏目与路由，并按动效偏好回到页首。
+// 修改时间：2026-12-25；调用记录：GPT-20261225-002
+// 用途与逻辑：切换栏目，清空跨页面搜索词，同步阵容或队徽路径并按动效偏好回到页首。
 function navigate(id: Section) {
-  // 跨阵容工作区切换时清空搜索，避免不同页面沿用不适用的筛选词。
-  if (section.value !== id && (id === 'squad' || section.value === 'squad')) query.value = ''
+  // 独立页面与赛事列表之间不共享搜索词。
+  if (section.value !== id && (id in sectionPaths || section.value in sectionPaths))
+    query.value = ''
   // 先同步当前栏目，再根据目标栏目决定是否需要更新路由。
   section.value = id
-  const path = id === 'squad' ? '/squad' : '/'
+  const path = id === 'crest' || id === 'squad' ? sectionPaths[id] : '/'
   if (route.path !== path) void router.push(path)
   // 回到页首时遵循用户的减少动效偏好，避免强制播放滚动动画。
   window.scrollTo({
@@ -425,7 +436,7 @@ function download() {
           ><AppIcon name="chevron" :size="12" /><strong>{{ titles[section][0] }}</strong>
         </div>
         <div class="header-actions">
-          <label v-if="section !== 'match'" class="search-box"
+          <label v-if="section !== 'match' && section !== 'crest'" class="search-box"
             ><AppIcon name="search" :size="16" /><input
               v-model="query"
               type="search"
@@ -457,7 +468,7 @@ function download() {
         </div>
       </header>
       <main class="main-content">
-        <div class="page-heading">
+        <div v-if="section !== 'crest'" class="page-heading">
           <div>
             <div class="title-line">
               <h1>{{ titles[section][0] }}</h1>
@@ -468,7 +479,7 @@ function download() {
           <div class="page-date"><AppIcon name="calendar" :size="15" />{{ date }}</div>
         </div>
         <FixtureSyncStatus
-          v-if="section !== 'squad'"
+          v-if="section !== 'squad' && section !== 'crest'"
           :sources="sources"
           :loading="syncing"
           :error="syncError"
@@ -476,6 +487,7 @@ function download() {
           @refresh="refresh"
         />
         <SquadWorkspace v-if="section === 'squad'" :query="query" />
+        <CrestStudio v-if="section === 'crest'" />
         <MatchDetailsWorkspace
           v-if="section === 'match'"
           :match-id="detailId"
@@ -577,7 +589,7 @@ function download() {
             </p>
           </div>
         </div>
-        <footer class="page-footer">
+        <footer v-if="section !== 'crest'" class="page-footer">
           <span><span class="footer-brand">MATCHDAY</span>记录判断，也记录热爱。</span
           ><span
             >{{ section === 'squad' ? '官方球员数据 · 球队近五场' : '官网数据 · 常规时间赛果' }}

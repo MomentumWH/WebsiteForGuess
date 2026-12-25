@@ -10,6 +10,7 @@ const navigation = [
   { id: 'squad', name: '球队阵容', icon: 'squad' },
   { id: 'review', name: '预测复盘', icon: 'history' },
   { id: 'stats', name: '数据统计', icon: 'chart' },
+  { id: 'crest', name: '队徽展台', icon: 'shield' },
 ] as const
 defineEmits<{ select: [section: (typeof navigation)[number]['id']] }>()
 const nav = useTemplateRef<HTMLElement>('nav')
@@ -233,7 +234,7 @@ const { activeRect, activeStyle, hoverStyle, enterPointer, movePointer, focusBut
     gap: 0;
   }
   .nav-button {
-    width: 70px;
+    flex: 1;
     min-width: 0;
     height: 52px;
     flex-direction: column;

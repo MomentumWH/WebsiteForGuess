@@ -26,7 +26,7 @@ export function setupRouterGuard(router: Router): void {
           ? to.path === '/squad'
             ? 'MATCHDAY · 球队阵容'
             : 'MATCHDAY · 赛事预测'
-          : to.name === 'Login' || to.name === 'MatchdayAccount'
+          : to.name === 'Login' || to.name === 'MatchdayAccount' || to.name === 'ArsenalCrest'
             ? (to.meta.title ?? 'MATCHDAY')
             : to.meta.title
               ? `${to.meta.title} - ${appConfig.title}`

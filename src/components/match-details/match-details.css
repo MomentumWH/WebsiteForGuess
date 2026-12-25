@@ -168,8 +168,13 @@
 }
 .match-details .detail-facts,
 .match-details .detail-h2h,
-.match-details .detail-form {
+.match-details .detail-form,
+.match-details .detail-preview-heading {
   padding: 25px 26px;
+}
+.match-details .detail-facts,
+.match-details .detail-h2h,
+.match-details .detail-form {
   margin-top: 22px;
 }
 .match-details .detail-count {
@@ -608,7 +613,8 @@
   }
   .match-details .detail-facts,
   .match-details .detail-h2h,
-  .match-details .detail-form {
+  .match-details .detail-form,
+  .match-details .detail-preview-heading {
     padding: 20px 16px;
   }
   .match-details .detail-preview-heading,

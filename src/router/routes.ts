@@ -19,6 +19,12 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { title: 'MATCHDAY · 球队阵容', requiresAuth: true, minimalLayout: true },
   },
   {
+    path: '/crest',
+    name: 'ArsenalCrest',
+    component: () => import('@/views/MatchdayView.vue'),
+    meta: { title: 'MATCHDAY · 队徽展台', requiresAuth: true, minimalLayout: true },
+  },
+  {
     path: '/matches/:matchId',
     name: 'MatchDetails',
     component: () => import('@/views/MatchdayView.vue'),

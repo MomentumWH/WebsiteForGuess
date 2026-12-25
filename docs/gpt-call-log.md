@@ -519,3 +519,25 @@ pnpm exec prettier --check AGENTS.md docs/gpt-rules.md docs/gpt-call-log.md READ
 - 变更与原因：仅在支持精准悬停的设备上放大当前近期赛程卡片至 1.018 倍，用渐变和遮罩绘制圆角镭射描边，日间和深色模式使用对应配色。移开后停止动画，减少动态效果模式显示静态描边，详情入口仍可点击。
 - 验证：pnpm.cmd build、目标 Prettier、ESLint、9 项赛事回归测试和 git diff --check 通过。隔离浏览器预览核对日间、深色悬停、1.018 倍缩放、移出停止动画及点击详情回调。
 - 剩余问题：未在实际登录页面或启用减少动态效果的浏览器设置下复测。
+
+## GPT-20261225-001 · 赛前卡片内边距对齐
+
+- 状态：已完成
+- 开始时间：2026-12-25 08:53:24 +08:00
+- 结束时间：2026-12-25 08:54:00 +08:00
+- 用户目标：统一交锋与近期状态和当场阵容卡片的内边距。
+- 实际范围：src/components/match-details/match-details.css 的 .detail-preview-heading。
+- 变更与原因：补齐赛前卡片内边距，复用阵容卡片的桌面及窄屏规则，保留原有外边距。
+- 验证：Prettier 和 git diff --check 通过，核对两处共享选择器。当前浏览器工具不可用，未做页面复测。
+
+## GPT-20261225-002 · 阿森纳立体队徽互动页
+
+- 状态：已完成
+- 开始时间：2026-12-25 09:11:41 +08:00
+- 结束时间：2026-12-25 09:23:17 +08:00
+- 用户目标：先设计趣味玩法，再制作可旋转的立体队徽页面。
+- 实际范围：src/components/crest/CrestStudio.vue 的拖动、旋转、复位、渲染监听和清理，medallion.ts 的立体模型与背面刻字，MatchdayWorkspace.vue 的路由监听与 navigate，WorkspaceNavigation.vue、src/router/routes.ts、guard.ts、vite.config.ts、package.json、pnpm-lock.yaml 和自动生成的 src/types/components.d.ts。
+- 变更与原因：新增登录后可访问的 /crest，按需加载 Three.js，复用本地队徽素材，增加金属边、背面发现彩蛋、惯性、灯光与键盘控制。无 WebGL 时提供 CSS 备用展示。
+- 关键执行：使用项目本地 pnpm 仓库安装 three 和类型声明。预览发现正面黑块，改用原图尺寸画布上传纹理。构建遇到 esbuild 临时文件访问失败，拆分几何模块后构建成功。
+- 验证：pnpm.cmd build、目标 ESLint、Prettier 与 git diff --check 通过。隔离预览确认拖动翻面、刻字解锁、复位、灯光和自动旋转暂停。4446 未监听，4444 的 /crest 与代理健康检查返回 HTTP 200。
+- 剩余问题：未在登录后的完整工作台、触屏设备及无 WebGL 环境复测。

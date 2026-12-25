@@ -85,6 +85,14 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2022',
       outDir: 'dist',
+      rollupOptions: {
+        output: {
+          // 将几何与渲染代码分开，避免队徽异步模块超过 esbuild 的临时文件阈值。
+          manualChunks(id) {
+            if (id.endsWith('/three/build/three.core.js')) return 'crest-geometry'
+          },
+        },
+      },
     },
   }
 })

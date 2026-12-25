@@ -15,6 +15,7 @@ declare module 'vue' {
     AppIcon: typeof import('./../components/matchday/AppIcon.vue')['default']
     ArsenalWelcome: typeof import('./../components/matchday/ArsenalWelcome.vue')['default']
     BackgroundSparkles: typeof import('./../components/matchday/BackgroundSparkles.vue')['default']
+    CrestStudio: typeof import('./../components/crest/CrestStudio.vue')['default']
     CursorLaserTrail: typeof import('./../components/matchday/CursorLaserTrail.vue')['default']
     FixtureSyncOverlay: typeof import('./../components/matchday/FixtureSyncOverlay.vue')['default']
     FixtureSyncStatus: typeof import('./../components/matchday/FixtureSyncStatus.vue')['default']
