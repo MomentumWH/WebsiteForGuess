@@ -1,5 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { fileFootballCache } from './cache.ts'
 import {
   emptyStatistics,
   isMatchStatistics,
@@ -21,16 +20,17 @@ export function createMatchStatisticsService(
 ) {
   const clock = options.clock ?? Date.now
   const fetcher = options.fetcher ?? fetch
+  const cache = options.cache ?? fileFootballCache(options.cacheDir)
   const memory = new Map<string, { data: MatchStatistics; nextCheck: number }>()
   const pending = new Map<string, Promise<MatchStatistics>>()
   async function load(match: Match, key: string): Promise<MatchStatistics> {
     const url = statisticsUrl(match)
-    const file = resolve(options.cacheDir ?? '.cache/football', `statistics-${key}-v1.json`)
+    const file = `statistics-${key}-v1.json`
     let previous = memory.get(key)?.data
     if (previous && !isMatchStatistics(previous, match)) previous = undefined
     if (!previous) {
       try {
-        const cached: unknown = JSON.parse(await readFile(file, 'utf8'))
+        const cached: unknown = await cache.read(file)
         if (isMatchStatistics(cached, match)) previous = cached
       } catch {
         /* A missing cache does not block official data. */
@@ -87,9 +87,7 @@ export function createMatchStatisticsService(
       }
       if (!isMatchStatistics(data, match)) throw new Error('技术统计数据校验失败')
       try {
-        await mkdir(resolve(file, '..'), { recursive: true })
-        await writeFile(`${file}.tmp`, JSON.stringify(data), 'utf8')
-        await rename(`${file}.tmp`, file)
+        await cache.write(file, data)
       } catch {
         /* Valid in-memory statistics remain usable without disk storage. */
       }

@@ -1,8 +1,8 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { FootballRequest, FootballResponse } from '../football/middleware.ts'
 import type { SquadService } from './service.ts'
 
 export function squadMiddleware(service: SquadService) {
-  return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+  return (req: FootballRequest, res: FootballResponse, next: () => void) => {
     if (new URL(req.url ?? '/', 'http://localhost').pathname !== '/api/football/arsenal/squad')
       return next()
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
