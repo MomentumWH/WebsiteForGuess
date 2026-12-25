@@ -541,3 +541,14 @@ pnpm exec prettier --check AGENTS.md docs/gpt-rules.md docs/gpt-call-log.md READ
 - 关键执行：使用项目本地 pnpm 仓库安装 three 和类型声明。预览发现正面黑块，改用原图尺寸画布上传纹理。构建遇到 esbuild 临时文件访问失败，拆分几何模块后构建成功。
 - 验证：pnpm.cmd build、目标 ESLint、Prettier 与 git diff --check 通过。隔离预览确认拖动翻面、刻字解锁、复位、灯光和自动旋转暂停。4446 未监听，4444 的 /crest 与代理健康检查返回 HTTP 200。
 - 剩余问题：未在登录后的完整工作台、触屏设备及无 WebGL 环境复测。
+
+## GPT-20261225-003 · UI 技能优先级
+
+- 状态：已完成
+- 开始时间：2026-12-25 17:03:39 +08:00
+- 结束时间：2026-12-25 17:04:11 +08:00
+- 用户目标：在项目中明确 UI 样式与优化优先调用的技能。
+- 实际范围：AGENTS.md、docs/gpt-rules.md 和本记录，仅修改文档。
+- 变更与原因：将 UI 样式与优化任务优先使用 ui-ux-pro-max 写入项目规则。
+- 验证：核对技能入口、规则文本及 git diff --check。
+- 剩余问题：无。
